@@ -1,27 +1,10 @@
-// OrderFlow – Kapitel 3: Ablaufsteuerung
+// OrderFlow – Kapitel 4: Methoden & Debugging
 using System.Globalization;
 using System.Text;
+using OrderFlow.Konsole;
 
 Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = new CultureInfo("de-DE");
-
-const decimal Mehrwertsteuersatz = 0.19m;
-const int Mindestbestand = 10;
-
-// Tausenderpunkte sind bewusst nicht erlaubt: Sonst würde aus der
-// Eingabe "12.50" unbemerkt ein Preis von 1.250 Euro.
-const NumberStyles Preisformat =
-    NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
-
-string[] menuepunkte =
-[
-    "Artikel erfassen",
-    "Artikel anzeigen",
-    "Preisstaffel anzeigen",
-    "Lagerbewegung buchen"
-];
-
-int[] staffelmengen = [1, 10, 50, 100];
 
 // Noch kennt OrderFlow genau einen Artikel. Listen folgen in Kapitel 6.
 bool artikelErfasst = false;
@@ -33,14 +16,7 @@ bool programmLaeuft = true;
 
 while (programmLaeuft)
 {
-    Console.WriteLine();
-    Console.WriteLine("=== OrderFlow ===");
-    for (int i = 0; i < menuepunkte.Length; i++)
-    {
-        Console.WriteLine($"[{i + 1}] {menuepunkte[i]}");
-    }
-    Console.WriteLine("[0] Beenden");
-    Console.Write("Auswahl: ");
+    Anzeige.ZeigeMenue();
     string auswahl = Console.ReadLine() ?? "0";
 
     // Die Punkte 2 bis 4 brauchen einen Artikel. Ohne diese Prüfung
@@ -55,93 +31,34 @@ while (programmLaeuft)
     switch (auswahl)
     {
         case "1":
-            do
-            {
-                Console.Write("Bezeichnung: ");
-                bezeichnung = (Console.ReadLine() ?? "").Trim();
-            } while (bezeichnung == "");
-
-            Console.Write("Nettopreis in Euro: ");
-            while (!decimal.TryParse(Console.ReadLine(), Preisformat,
-                       CultureInfo.CurrentCulture, out nettopreis)
-                   || nettopreis <= 0)
-            {
-                Console.Write("Bitte einen Preis wie 12,50 eingeben: ");
-            }
-
-            Console.Write("Anfangsbestand: ");
-            while (!int.TryParse(Console.ReadLine(), out bestand)
-                   || bestand < 0)
-            {
-                Console.Write("Bitte eine ganze Zahl ab 0 eingeben: ");
-            }
-
+            bezeichnung = Eingabe.LiesText("Bezeichnung: ");
+            nettopreis = Eingabe.LiesPreis("Nettopreis in Euro: ");
+            bestand = Eingabe.LiesGanzzahl("Anfangsbestand: ", minimum: 0);
             artikelErfasst = true;
             Console.WriteLine($"{bezeichnung} wurde erfasst.");
             break;
 
         case "2":
-            Console.WriteLine($"Artikel:     {bezeichnung}");
-            Console.WriteLine($"Nettopreis:  {nettopreis:C}");
-            Console.WriteLine($"Bestand:     {bestand} Stück");
-
-            if (bestand == 0)
-            {
-                Console.WriteLine("Status:      ausverkauft");
-            }
-            else if (bestand < Mindestbestand)
-            {
-                Console.WriteLine("Status:      bald nachbestellen");
-            }
-            else
-            {
-                Console.WriteLine("Status:      ausreichend");
-            }
+            Anzeige.ZeigeArtikel(bezeichnung, nettopreis, bestand);
             break;
 
         case "3":
-            Console.WriteLine(" Menge  Rabatt   Bruttosumme");
-            foreach (int menge in staffelmengen)
-            {
-                decimal rabattsatz = menge switch
-                {
-                    >= 100 => 0.10m,
-                    >= 50 => 0.05m,
-                    >= 10 => 0.02m,
-                    _ => 0m
-                };
-
-                decimal nettosumme = Math.Round(
-                    nettopreis * menge * (1 - rabattsatz),
-                    2,
-                    MidpointRounding.AwayFromZero);
-
-                decimal steuerbetrag = Math.Round(
-                    nettosumme * Mehrwertsteuersatz,
-                    2,
-                    MidpointRounding.AwayFromZero);
-
-                decimal bruttosumme = nettosumme + steuerbetrag;
-
-                Console.WriteLine(
-                    $"{menge,6}{rabattsatz,8:P0}{bruttosumme,14:C}");
-            }
+            Anzeige.ZeigePreisstaffel(nettopreis);
             break;
 
         case "4":
-            Console.Write("Bewegung (+ Zugang, - Abgang): ");
-            if (!int.TryParse(Console.ReadLine(), out int bewegung))
+            int bewegung = Eingabe.LiesGanzzahl(
+                "Bewegung (+ Zugang, - Abgang): ");
+
+            if (Lager.VersucheBuchung(
+                    bestand, bewegung, out int neuerBestand))
             {
-                Console.WriteLine("Das war keine ganze Zahl.");
-            }
-            else if (bestand + bewegung < 0)
-            {
-                Console.WriteLine($"Nur {bestand} Stück auf Lager.");
+                bestand = neuerBestand;
+                Console.WriteLine($"Neuer Bestand: {bestand} Stück");
             }
             else
             {
-                bestand += bewegung;
-                Console.WriteLine($"Neuer Bestand: {bestand} Stück");
+                Console.WriteLine($"Nur {bestand} Stück auf Lager.");
             }
             break;
 
