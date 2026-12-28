@@ -26,4 +26,12 @@ public class KundeTests
         Assert.Throws<InvalidOperationException>(
             () => kunde.WeiseNummerZu(10002));
     }
+
+    [Fact]
+    public void Die_Zahl_der_Auftraege_wird_nie_negativ()
+    {
+        Kunde kunde = Testdaten.NeuerKunde(anzahlAuftraege: 0);
+
+        Assert.Throws<InvalidOperationException>(kunde.VermerkeStorno);
+    }
 }

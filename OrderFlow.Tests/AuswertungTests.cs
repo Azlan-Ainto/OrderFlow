@@ -47,6 +47,22 @@ public class AuswertungTests
         Assert.Empty(Auswertung.ErmittleArtikelabsatz([]));
     }
 
+    [Fact]
+    public void Stornierte_Auftraege_sind_kein_Umsatz()
+    {
+        Auftrag storniert =
+            NeuerAuftrag(berg, new(2026, 12, 24), menge: 7);
+        storniert.Storniere(new(2026, 12, 28));
+        auftraege.Add(storniert);
+
+        Assert.Equal(50m, Auswertung
+            .ErmittleMonatsumsaetze(auftraege)[0].Nettosumme);
+        Assert.Equal(50m, Auswertung
+            .ErmittleTopKunden(auftraege, anzahl: 1)[0].Nettosumme);
+        Assert.Equal(6, Auswertung
+            .ErmittleArtikelabsatz(auftraege).Sum(zeile => zeile.Menge));
+    }
+
     static Auftrag NeuerAuftrag(Kunde kunde, DateOnly datum, int menge)
     {
         Auftrag auftrag = new(kunde, datum);

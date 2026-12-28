@@ -1,4 +1,4 @@
-// OrderFlow – Kapitel 15: Async und Await
+// OrderFlow – Kapitel 16: KI-Workflow in der Praxis
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;

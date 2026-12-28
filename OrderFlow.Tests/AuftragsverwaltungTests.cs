@@ -56,6 +56,27 @@ public class AuftragsverwaltungTests
         Assert.Empty(await auftraege.LadeAlleAsync());
     }
 
+    [Fact]
+    public async Task Stornieren_zaehlt_zurueck_und_merkt_sich_den_Tag()
+    {
+        Kunde kunde = await NeuerKundeAsync();
+        Auftrag auftrag = verwaltung.Beginne(kunde);
+        auftrag.FuegeHinzu(Testdaten.NeuerArtikel(), 1);
+        await verwaltung.NimmAnAsync(auftrag);
+
+        await verwaltung.StorniereAsync(auftrag.Auftragsnummer);
+
+        Assert.Equal(0, kunde.AnzahlAuftraege);
+        Assert.Equal(new DateOnly(2027, 1, 15), auftrag.StorniertAm);
+    }
+
+    [Fact]
+    public async Task Ein_unbekannter_Auftrag_wird_gemeldet()
+    {
+        await Assert.ThrowsAsync<GeschaeftsregelException>(
+            () => verwaltung.StorniereAsync(4711));
+    }
+
     async Task<Kunde> NeuerKundeAsync()
     {
         Kunde kunde = Testdaten.NeuerKunde();

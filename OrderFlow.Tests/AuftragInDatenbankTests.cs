@@ -70,6 +70,51 @@ public class AuftragInDatenbankTests : IAsyncLifetime
             lager.SichereAsync);
     }
 
+    [Fact]
+    public async Task Ein_Storno_bleibt_und_gibt_die_Nummer_nicht_frei()
+    {
+        await NimmAnAsync(menge: 50);
+        await using (OrderFlowKontext kontext = datenbank.NeuerKontext())
+        {
+            await NeueVerwaltung(kontext).StorniereAsync(1001);
+        }
+
+        await NimmAnAsync(menge: 1);
+
+        await using OrderFlowKontext danach = datenbank.NeuerKontext();
+        IReadOnlyCollection<Auftrag> alle =
+            await new AuftragRepositoryInDatenbank(danach)
+                .LadeAlleAsync();
+        Assert.Equal([1001, 1002],
+            alle.Select(auftrag => auftrag.Auftragsnummer));
+        Assert.True(alle.First().IstStorniert);
+        Assert.Equal(1, alle.First().Kunde.AnzahlAuftraege);
+        Assert.Equal(99, (await LadeArtikelAsync(danach)).Bestand);
+    }
+
+    [Fact]
+    public async Task Zwei_Plaetze_stornieren_nicht_denselben_Auftrag()
+    {
+        await NimmAnAsync(menge: 50);
+        await using OrderFlowKontext buero = datenbank.NeuerKontext();
+        await using OrderFlowKontext lager = datenbank.NeuerKontext();
+
+        // Beide haben den Auftrag schon auf dem Bildschirm. Dass die
+        // Ware nicht zweimal zurückkommt, liegt am geprüften Bestand.
+        await new AuftragRepositoryInDatenbank(lager).FindeAsync(1001);
+        await NeueVerwaltung(buero).StorniereAsync(1001);
+
+        await Assert.ThrowsAsync<GeschaeftsregelException>(
+            () => NeueVerwaltung(lager).StorniereAsync(1001));
+    }
+
+    async Task NimmAnAsync(int menge)
+    {
+        await using OrderFlowKontext kontext = datenbank.NeuerKontext();
+        await NeueVerwaltung(kontext).NimmAnAsync(
+            await BeginneAuftragAsync(kontext, menge));
+    }
+
     static async Task<Lagerartikel> LadeArtikelAsync(
         OrderFlowKontext kontext) =>
         (Lagerartikel)(await new ArtikelRepositoryInDatenbank(kontext)

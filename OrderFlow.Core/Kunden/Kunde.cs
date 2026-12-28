@@ -51,5 +51,16 @@ public class Kunde
 
     public void VermerkeAuftrag() => AnzahlAuftraege++;
 
+    public void VermerkeStorno()
+    {
+        if (AnzahlAuftraege == 0)
+        {
+            throw new InvalidOperationException(
+                $"{this} hat keinen Auftrag.");
+        }
+
+        AnzahlAuftraege--;
+    }
+
     public override string ToString() => $"{Kundennummer} {Name}";
 }

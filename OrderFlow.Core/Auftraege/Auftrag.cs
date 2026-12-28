@@ -10,6 +10,10 @@ public class Auftrag
     public Kunde Kunde { get; }
     public IReadOnlyList<Auftragsposition> Positionen => positionen;
 
+    // null bedeutet: Der Auftrag gilt.
+    public DateOnly? StorniertAm { get; private set; }
+    public bool IstStorniert => StorniertAm is not null;
+
     public decimal Nettosumme =>
         positionen.Sum(position => position.Nettosumme);
 
@@ -45,5 +49,22 @@ public class Auftrag
             new(artikel, menge, Kunde.Rabattregel);
         artikel.Entnehme(menge);
         positionen.Add(position);
+    }
+
+    // Der Auftrag bleibt erhalten, er gilt nur nicht mehr. Die Ware
+    // kommt zurück, und zwar genau einmal.
+    public void Storniere(DateOnly datum)
+    {
+        if (IstStorniert)
+        {
+            throw new GeschaeftsregelException(
+                $"Auftrag {Auftragsnummer} ist schon storniert.");
+        }
+
+        StorniertAm = datum;
+        foreach (Auftragsposition position in positionen)
+        {
+            position.Artikel.NimmZurueck(position.Menge);
+        }
     }
 }

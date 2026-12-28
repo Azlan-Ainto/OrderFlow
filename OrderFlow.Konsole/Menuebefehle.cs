@@ -26,6 +26,8 @@ class Menuebefehle(
             case "9": await ZeigeAuftraegeAsync(); break;
             case "10": await ZeigeAuswertungenAsync(); break;
             case "11": await LegeMindestbestandFestAsync(); break;
+            case "12": await StorniereAuftragAsync(); break;
+            case "13": await SucheKundeAsync(); break;
             default:
                 Console.WriteLine($"\"{auswahl}\" steht nicht im Menü.");
                 break;
@@ -210,6 +212,26 @@ class Menuebefehle(
             Eingabe.LiesGanzzahl("Mindestbestand: ", minimum: 0));
         await sortiment.AktualisiereAsync(artikel);
         Console.WriteLine($"{artikel}: {artikel.Verfuegbarkeit}");
+    }
+
+    async Task StorniereAuftragAsync()
+    {
+        int nummer = Eingabe.LiesGanzzahl("Auftragsnummer: ");
+        if (!Eingabe.LiesJaNein($"Auftrag {nummer} stornieren? (j/n) "))
+        {
+            return;
+        }
+
+        Anzeige.ZeigeAuftrag(await verwaltung.StorniereAsync(nummer));
+    }
+
+    async Task SucheKundeAsync()
+    {
+        string suchbegriff = Eingabe.LiesText("Name oder Ort: ");
+        IReadOnlyCollection<Kunde> treffer =
+            await kunden.SucheAsync(suchbegriff);
+        Anzeige.ZeigeKundenliste(treffer);
+        Console.WriteLine($"{treffer.Count} Treffer");
     }
 
     async Task<Artikel?> WaehleArtikelAsync()

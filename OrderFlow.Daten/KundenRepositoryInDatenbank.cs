@@ -17,6 +17,18 @@ public class KundenRepositoryInDatenbank(OrderFlowKontext kontext)
         kontext.Kunden.SingleOrDefaultAsync(
             kunde => kunde.Kundennummer == kundennummer);
 
+    public async Task<IReadOnlyCollection<Kunde>> SucheAsync(
+        string suchbegriff)
+    {
+        string muster = $"%{Entschaerfe(suchbegriff)}%";
+        return await kontext.Kunden
+            .Where(kunde =>
+                EF.Functions.Like(kunde.Name, muster, "\\") ||
+                EF.Functions.Like(kunde.Adresse.Ort, muster, "\\"))
+            .OrderBy(kunde => kunde.Name)
+            .ToListAsync();
+    }
+
     public async Task FuegeHinzuAsync(Kunde kunde)
     {
         // Das Fragezeichen macht aus einer leeren Tabelle ein null
@@ -31,4 +43,12 @@ public class KundenRepositoryInDatenbank(OrderFlowKontext kontext)
 
     // Der Kontext hat sich gemerkt, was sich am Kunden geändert hat.
     public Task AktualisiereAsync(Kunde kunde) => kontext.SichereAsync();
+
+    // % und _ sind für LIKE Platzhalter. Mit einem \ davor sind sie
+    // gewöhnliche Zeichen.
+    static string Entschaerfe(string suchbegriff) =>
+        suchbegriff
+            .Replace("\\", "\\\\")
+            .Replace("%", "\\%")
+            .Replace("_", "\\_");
 }

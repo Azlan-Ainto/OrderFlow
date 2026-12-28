@@ -42,6 +42,27 @@ public class MigrationTests
         Assert.True(artikel.IstKnapp);
     }
 
+    [Fact]
+    public void Alte_Auftraege_gelten_weiter()
+    {
+        using SqliteConnection verbindung = new("Data Source=:memory:");
+        verbindung.Open();
+        using OrderFlowKontext kontext = NeuerKontext(verbindung);
+        IMigrator umzug = kontext.GetService<IMigrator>();
+        umzug.Migrate("Mindestbestand");
+        kontext.Database.ExecuteSqlRaw("""
+            INSERT INTO Kunden (Kundennummer, Name, Strasse,
+                Postleitzahl, Ort, AnzahlAuftraege)
+            VALUES (10001, 'Berg', 'Testweg 1', '00000', 'Hagen', 1);
+            INSERT INTO Auftraege (Auftragsnummer, Datum, Kundennummer)
+            VALUES (1001, '2026-11-05', 10001);
+            """);
+
+        umzug.Migrate();
+
+        Assert.False(kontext.Auftraege.Single().IstStorniert);
+    }
+
     static OrderFlowKontext NeuerKontext(SqliteConnection verbindung) =>
         new(new DbContextOptionsBuilder<OrderFlowKontext>()
             .UseSqlite(verbindung).Options);

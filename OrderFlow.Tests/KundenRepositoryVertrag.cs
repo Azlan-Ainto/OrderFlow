@@ -39,4 +39,40 @@ public abstract class KundenRepositoryVertrag
     {
         Assert.Null(await Erstelle().FindeAsync(4711));
     }
+
+    [Theory]
+    [InlineData("Berg", "Hausverwaltung Berg")]
+    [InlineData("berg", "Hausverwaltung Berg")]
+    [InlineData("essen", "Praxis O'Neill 100%")]
+    [InlineData("O'Neill", "Praxis O'Neill 100%")]
+    [InlineData("%", "Praxis O'Neill 100%")]
+    public async Task Suche_findet_Name_und_Ort(
+        string suchbegriff, string erwartet)
+    {
+        IKundenRepository kunden = await ErstelleMitZweiKundenAsync();
+
+        Kunde kunde = Assert.Single(await kunden.SucheAsync(suchbegriff));
+
+        Assert.Equal(erwartet, kunde.Name);
+    }
+
+    [Theory]
+    [InlineData("Meier")]
+    [InlineData("x' OR 1=1 --")]
+    public async Task Suche_ohne_Treffer_bleibt_leer(string suchbegriff)
+    {
+        IKundenRepository kunden = await ErstelleMitZweiKundenAsync();
+
+        Assert.Empty(await kunden.SucheAsync(suchbegriff));
+    }
+
+    async Task<IKundenRepository> ErstelleMitZweiKundenAsync()
+    {
+        IKundenRepository kunden = Erstelle();
+        await kunden.FuegeHinzuAsync(new("Hausverwaltung Berg",
+            new("Testweg 1", "00000", "Hagen")));
+        await kunden.FuegeHinzuAsync(new("Praxis O'Neill 100%",
+            new("Testweg 2", "00000", "Essen")));
+        return kunden;
+    }
 }
