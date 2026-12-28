@@ -7,9 +7,9 @@ namespace OrderFlow.Tests;
 public class ArtikelimportTests
 {
     [Fact]
-    public void Fehlerhafte_Zeilen_werden_uebersprungen()
+    public async Task Fehlerhafte_Zeilen_werden_uebersprungen()
     {
-        List<Artikel> artikel = Lade("""
+        List<Artikel> artikel = await LadeAsync("""
             Nummer;Art;Bezeichnung;Nettopreis;Bestand
             A-1;Lager;Lampe;4,99;120
             A-2;Lager;Schalter;vier Euro;30
@@ -25,13 +25,14 @@ public class ArtikelimportTests
     [Theory]
     [InlineData("de-DE")]
     [InlineData("en-US")]
-    public void Deutsche_Preise_gelten_auf_jedem_Rechner(string sprache)
+    public async Task Deutsche_Preise_gelten_auf_jedem_Rechner(
+        string sprache)
     {
         CultureInfo vorher = CultureInfo.CurrentCulture;
         CultureInfo.CurrentCulture = new CultureInfo(sprache);
         try
         {
-            List<Artikel> artikel = Lade("""
+            List<Artikel> artikel = await LadeAsync("""
                 Nummer;Art;Bezeichnung;Nettopreis;Bestand
                 A-1;Lager;Lampe;4,99;120
                 """);
@@ -44,10 +45,10 @@ public class ArtikelimportTests
         }
     }
 
-    static List<Artikel> Lade(string text)
+    static async Task<List<Artikel>> LadeAsync(string text)
     {
         Artikelimport import = new(NullLogger<Artikelimport>.Instance);
         using StringReader quelle = new(text);
-        return import.Lade(quelle, "test.csv");
+        return await import.LadeAsync(quelle, "test.csv");
     }
 }

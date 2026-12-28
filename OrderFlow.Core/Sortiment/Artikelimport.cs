@@ -4,21 +4,22 @@ namespace OrderFlow.Core;
 
 public class Artikelimport(ILogger<Artikelimport> protokoll)
 {
-    public List<Artikel> Lade(string pfad)
+    public async Task<List<Artikel>> LadeAsync(string pfad)
     {
         using StreamReader datei = new(pfad);
-        return Lade(datei, Path.GetFileName(pfad));
+        return await LadeAsync(datei, Path.GetFileName(pfad));
     }
 
     // Liest aus jeder Quelle, die Zeilen liefert. Der Name dient nur
     // dem Protokoll.
-    public List<Artikel> Lade(TextReader quelle, string dateiname)
+    public async Task<List<Artikel>> LadeAsync(
+        TextReader quelle, string dateiname)
     {
         List<Artikel> artikel = [];
         int zeilennummer = 1;
-        quelle.ReadLine(); // Überschriften
+        await quelle.ReadLineAsync(); // Überschriften
 
-        while (quelle.ReadLine() is string zeile)
+        while (await quelle.ReadLineAsync() is string zeile)
         {
             zeilennummer++;
             try

@@ -21,42 +21,45 @@ public class AuftragsverwaltungTests
     }
 
     [Fact]
-    public void Ein_neuer_Auftrag_traegt_das_Datum_von_heute()
+    public async Task Ein_neuer_Auftrag_traegt_das_Datum_von_heute()
     {
-        Auftrag auftrag = verwaltung.Beginne(NeuerKunde());
+        Auftrag auftrag = verwaltung.Beginne(
+            await NeuerKundeAsync());
 
         Assert.Equal(new DateOnly(2027, 1, 15), auftrag.Datum);
     }
 
     [Fact]
-    public void Annehmen_vergibt_eine_Nummer_und_zaehlt_mit()
+    public async Task Annehmen_vergibt_eine_Nummer_und_zaehlt_mit()
     {
-        Kunde kunde = NeuerKunde();
+        Kunde kunde = await NeuerKundeAsync();
         Auftrag auftrag = verwaltung.Beginne(kunde);
         auftrag.FuegeHinzu(Testdaten.NeuerArtikel(), 1);
 
-        verwaltung.NimmAn(auftrag);
+        await verwaltung.NimmAnAsync(auftrag);
 
         Assert.Equal(1001, auftrag.Auftragsnummer);
         Assert.Equal(1, kunde.AnzahlAuftraege);
-        Assert.Same(auftrag, Assert.Single(auftraege.LadeAlle()));
+        Assert.Same(
+            auftrag, Assert.Single(await auftraege.LadeAlleAsync()));
     }
 
     [Fact]
-    public void Ein_leerer_Auftrag_wird_abgelehnt()
+    public async Task Ein_leerer_Auftrag_wird_abgelehnt()
     {
-        Auftrag auftrag = verwaltung.Beginne(NeuerKunde());
+        Auftrag auftrag = verwaltung.Beginne(
+            await NeuerKundeAsync());
 
-        Assert.Throws<GeschaeftsregelException>(
-            () => verwaltung.NimmAn(auftrag));
+        await Assert.ThrowsAsync<GeschaeftsregelException>(
+            () => verwaltung.NimmAnAsync(auftrag));
 
-        Assert.Empty(auftraege.LadeAlle());
+        Assert.Empty(await auftraege.LadeAlleAsync());
     }
 
-    Kunde NeuerKunde()
+    async Task<Kunde> NeuerKundeAsync()
     {
         Kunde kunde = Testdaten.NeuerKunde();
-        kunden.FuegeHinzu(kunde);
+        await kunden.FuegeHinzuAsync(kunde);
         return kunde;
     }
 }

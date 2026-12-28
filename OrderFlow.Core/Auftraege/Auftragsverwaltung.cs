@@ -12,13 +12,13 @@ public class Auftragsverwaltung(
     TimeProvider uhr,
     ILogger<Auftragsverwaltung> protokoll)
 {
-    public IReadOnlyCollection<Auftrag> LadeAlle() =>
-        auftraege.LadeAlle();
+    public Task<IReadOnlyCollection<Auftrag>> LadeAlleAsync() =>
+        auftraege.LadeAlleAsync();
 
     public Auftrag Beginne(Kunde kunde) =>
         new(kunde, DateOnly.FromDateTime(uhr.GetLocalNow().DateTime));
 
-    public void NimmAn(Auftrag auftrag)
+    public async Task NimmAnAsync(Auftrag auftrag)
     {
         if (auftrag.Positionen.Count == 0)
         {
@@ -29,13 +29,13 @@ public class Auftragsverwaltung(
         // Erst alles ändern, dann speichern: So landet der Auftrag mit
         // dem Zähler und den Beständen in derselben Transaktion.
         auftrag.Kunde.VermerkeAuftrag();
-        auftraege.FuegeHinzu(auftrag);
-        kunden.Aktualisiere(auftrag.Kunde);
+        await auftraege.FuegeHinzuAsync(auftrag);
+        await kunden.AktualisiereAsync(auftrag.Kunde);
 
         // Das Entnehmen hat die Bestände verändert.
         foreach (Auftragsposition position in auftrag.Positionen)
         {
-            sortiment.Aktualisiere(position.Artikel);
+            await sortiment.AktualisiereAsync(position.Artikel);
         }
 
         protokoll.LogInformation(

@@ -11,18 +11,18 @@ class Ersteinrichtung(
     Beispieldaten beispiele,
     ILogger<Ersteinrichtung> protokoll)
 {
-    public void FuehreAus(string preisliste)
+    public async Task FuehreAusAsync(string preisliste)
     {
-        if (sortiment.LadeAlle().Count > 0)
+        if ((await sortiment.LadeAlleAsync()).Count > 0)
         {
             return;
         }
 
         try
         {
-            foreach (Artikel artikel in import.Lade(preisliste))
+            foreach (Artikel artikel in await import.LadeAsync(preisliste))
             {
-                sortiment.VersucheHinzufuegen(artikel);
+                await sortiment.VersucheHinzufuegenAsync(artikel);
             }
         }
         catch (IOException fehler)
@@ -34,6 +34,6 @@ class Ersteinrichtung(
                 "Artikelliste nicht lesbar, Lager ist leer.");
         }
 
-        beispiele.FuelleWennLeer();
+        await beispiele.FuelleWennLeerAsync();
     }
 }

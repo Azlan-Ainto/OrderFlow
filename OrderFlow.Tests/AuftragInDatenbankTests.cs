@@ -4,77 +4,84 @@ using OrderFlow.Daten;
 
 namespace OrderFlow.Tests;
 
-public class AuftragInDatenbankTests : IDisposable
+// Ein Konstruktor kann nicht warten. Für asynchrone Vorbereitungen gibt
+// es in xUnit deshalb IAsyncLifetime.
+public class AuftragInDatenbankTests : IAsyncLifetime
 {
     readonly Testdatenbank datenbank = new();
 
-    public AuftragInDatenbankTests()
+    public async Task InitializeAsync()
     {
-        using OrderFlowKontext kontext = datenbank.NeuerKontext();
-        new KundenRepositoryInDatenbank(kontext)
-            .FuegeHinzu(Testdaten.NeuerKunde());
-        new ArtikelRepositoryInDatenbank(kontext).VersucheHinzufuegen(
-            Testdaten.NeuerArtikel("A-1", preis: 4.99m, bestand: 100));
+        await using OrderFlowKontext kontext = datenbank.NeuerKontext();
+        await new KundenRepositoryInDatenbank(kontext)
+            .FuegeHinzuAsync(Testdaten.NeuerKunde());
+        await new ArtikelRepositoryInDatenbank(kontext)
+            .VersucheHinzufuegenAsync(Testdaten.NeuerArtikel(
+                "A-1", preis: 4.99m, bestand: 100));
     }
 
     [Fact]
-    public void Auftrag_Zaehler_und_Bestand_werden_gemeinsam_gespeichert()
+    public async Task Auftrag_Zaehler_und_Bestand_gemeinsam_gespeichert()
     {
-        using (OrderFlowKontext kontext = datenbank.NeuerKontext())
+        await using (OrderFlowKontext kontext = datenbank.NeuerKontext())
         {
-            Auftrag auftrag = BeginneAuftrag(kontext, menge: 50);
-            NeueVerwaltung(kontext).NimmAn(auftrag);
+            Auftrag auftrag = await BeginneAuftragAsync(kontext, menge: 50);
+            await NeueVerwaltung(kontext).NimmAnAsync(auftrag);
         }
 
-        using OrderFlowKontext danach = datenbank.NeuerKontext();
+        await using OrderFlowKontext danach = datenbank.NeuerKontext();
         Auftrag geladen = Assert.Single(
-            new AuftragRepositoryInDatenbank(danach).LadeAlle());
+            await new AuftragRepositoryInDatenbank(danach)
+                .LadeAlleAsync());
         Auftragsposition position = Assert.Single(geladen.Positionen);
 
         Assert.Equal(1001, geladen.Auftragsnummer);
         Assert.Equal(1, geladen.Kunde.AnzahlAuftraege);
         Assert.Equal(4.99m, position.Einzelpreis);
         Assert.Equal(0.05m, position.Rabattsatz);
-        Assert.Equal(50, LadeArtikel(danach).Bestand);
+        Assert.Equal(50, (await LadeArtikelAsync(danach)).Bestand);
     }
 
     [Fact]
-    public void Ein_abgebrochener_Auftrag_hinterlaesst_keine_Spuren()
+    public async Task Ein_abgebrochener_Auftrag_hinterlaesst_keine_Spuren()
     {
-        using (OrderFlowKontext kontext = datenbank.NeuerKontext())
+        await using (OrderFlowKontext kontext = datenbank.NeuerKontext())
         {
-            BeginneAuftrag(kontext, menge: 50);
+            await BeginneAuftragAsync(kontext, menge: 50);
         }
 
-        using OrderFlowKontext danach = datenbank.NeuerKontext();
-        Assert.Equal(100, LadeArtikel(danach).Bestand);
+        await using OrderFlowKontext danach = datenbank.NeuerKontext();
+        Assert.Equal(100, (await LadeArtikelAsync(danach)).Bestand);
     }
 
     [Fact]
-    public void Zwei_Plaetze_ueberschreiben_sich_nicht_gegenseitig()
+    public async Task Zwei_Plaetze_ueberschreiben_sich_nicht_gegenseitig()
     {
-        using OrderFlowKontext buero = datenbank.NeuerKontext();
-        using OrderFlowKontext lager = datenbank.NeuerKontext();
-        Lagerartikel imBuero = LadeArtikel(buero);
-        Lagerartikel imLager = LadeArtikel(lager);
+        await using OrderFlowKontext buero = datenbank.NeuerKontext();
+        await using OrderFlowKontext lager = datenbank.NeuerKontext();
+        Lagerartikel imBuero = await LadeArtikelAsync(buero);
+        Lagerartikel imLager = await LadeArtikelAsync(lager);
 
         imBuero.Entnehme(60);
-        buero.Sichere();
+        await buero.SichereAsync();
         imLager.Entnehme(60);
 
-        Assert.Throws<GeschaeftsregelException>(lager.Sichere);
+        await Assert.ThrowsAsync<GeschaeftsregelException>(
+            lager.SichereAsync);
     }
 
-    static Lagerartikel LadeArtikel(OrderFlowKontext kontext) =>
-        (Lagerartikel)new ArtikelRepositoryInDatenbank(kontext)
-            .Finde("A-1")!;
+    static async Task<Lagerartikel> LadeArtikelAsync(
+        OrderFlowKontext kontext) =>
+        (Lagerartikel)(await new ArtikelRepositoryInDatenbank(kontext)
+            .FindeAsync("A-1"))!;
 
-    static Auftrag BeginneAuftrag(OrderFlowKontext kontext, int menge)
+    static async Task<Auftrag> BeginneAuftragAsync(
+        OrderFlowKontext kontext, int menge)
     {
-        Kunde kunde =
-            new KundenRepositoryInDatenbank(kontext).Finde(10001)!;
-        Auftrag auftrag = NeueVerwaltung(kontext).Beginne(kunde);
-        auftrag.FuegeHinzu(LadeArtikel(kontext), menge);
+        Kunde? kunde = await new KundenRepositoryInDatenbank(kontext)
+            .FindeAsync(10001);
+        Auftrag auftrag = NeueVerwaltung(kontext).Beginne(kunde!);
+        auftrag.FuegeHinzu(await LadeArtikelAsync(kontext), menge);
         return auftrag;
     }
 
@@ -85,5 +92,9 @@ public class AuftragInDatenbankTests : IDisposable
             TimeProvider.System,
             NullLogger<Auftragsverwaltung>.Instance);
 
-    public void Dispose() => datenbank.Dispose();
+    public Task DisposeAsync()
+    {
+        datenbank.Dispose();
+        return Task.CompletedTask;
+    }
 }

@@ -2,13 +2,13 @@ namespace OrderFlow.Core;
 
 public interface IKundenRepository
 {
-    IReadOnlyCollection<Kunde> LadeAlle();
+    Task<IReadOnlyCollection<Kunde>> LadeAlleAsync();
 
     // Liefert null, wenn es die Nummer nicht gibt.
-    Kunde? Finde(int kundennummer);
+    Task<Kunde?> FindeAsync(int kundennummer);
 
     // Vergibt dabei die Kundennummer.
-    void FuegeHinzu(Kunde kunde);
+    Task FuegeHinzuAsync(Kunde kunde);
 
-    void Aktualisiere(Kunde kunde);
+    Task AktualisiereAsync(Kunde kunde);
 }

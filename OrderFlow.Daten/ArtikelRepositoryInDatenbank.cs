@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using OrderFlow.Core;
 
 namespace OrderFlow.Daten;
@@ -5,26 +6,27 @@ namespace OrderFlow.Daten;
 public class ArtikelRepositoryInDatenbank(OrderFlowKontext kontext)
     : IArtikelRepository
 {
-    public IReadOnlyCollection<Artikel> LadeAlle() =>
-        kontext.Artikel
+    public async Task<IReadOnlyCollection<Artikel>> LadeAlleAsync() =>
+        await kontext.Artikel
             .OrderBy(artikel => artikel.Artikelnummer)
-            .ToList();
+            .ToListAsync();
 
-    public Artikel? Finde(string artikelnummer) =>
-        kontext.Artikel.SingleOrDefault(
+    public Task<Artikel?> FindeAsync(string artikelnummer) =>
+        kontext.Artikel.SingleOrDefaultAsync(
             artikel => artikel.Artikelnummer == artikelnummer);
 
-    public bool VersucheHinzufuegen(Artikel artikel)
+    public async Task<bool> VersucheHinzufuegenAsync(Artikel artikel)
     {
-        if (Finde(artikel.Artikelnummer) is not null)
+        if (await FindeAsync(artikel.Artikelnummer) is not null)
         {
             return false;
         }
 
         kontext.Artikel.Add(artikel);
-        kontext.Sichere();
+        await kontext.SichereAsync();
         return true;
     }
 
-    public void Aktualisiere(Artikel artikel) => kontext.Sichere();
+    public Task AktualisiereAsync(Artikel artikel) =>
+        kontext.SichereAsync();
 }

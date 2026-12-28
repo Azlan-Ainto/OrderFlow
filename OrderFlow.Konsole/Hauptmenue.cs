@@ -11,7 +11,7 @@ class Hauptmenue(
     IServiceScopeFactory arbeitsgaenge,
     ILogger<Hauptmenue> protokoll)
 {
-    public void Starte()
+    public async Task StarteAsync()
     {
         while (true)
         {
@@ -24,11 +24,11 @@ class Hauptmenue(
 
             try
             {
-                using IServiceScope arbeitsgang =
-                    arbeitsgaenge.CreateScope();
-                arbeitsgang.ServiceProvider
+                await using AsyncServiceScope arbeitsgang =
+                    arbeitsgaenge.CreateAsyncScope();
+                await arbeitsgang.ServiceProvider
                     .GetRequiredService<Menuebefehle>()
-                    .FuehreAus(auswahl);
+                    .FuehreAusAsync(auswahl);
             }
             catch (GeschaeftsregelException fehler)
             {
