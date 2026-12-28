@@ -1,34 +1,25 @@
 namespace OrderFlow.Konsole;
 
-class Artikel
+// Was alles, das man verkaufen kann, gemeinsam hat. "abstract":
+// Einen Artikel an sich gibt es nicht, nur Lagerartikel und
+// Dienstleistungen.
+abstract class Artikel
 {
-    const int Mindestbestand = 10;
-
     public string Artikelnummer { get; }
     public string Bezeichnung { get; }
     public decimal Nettopreis { get; private set; }
-    public int Bestand { get; private set; }
 
-    public string Status => Bestand switch
-    {
-        0 => "ausverkauft",
-        < Mindestbestand => "bald nachbestellen",
-        _ => "ausreichend"
-    };
+    public abstract string Einheit { get; }
+    public abstract string Verfuegbarkeit { get; }
 
-    public Artikel(
-        string artikelnummer, string bezeichnung,
-        decimal nettopreis, int anfangsbestand)
+    protected Artikel(
+        string artikelnummer, string bezeichnung, decimal nettopreis)
     {
-        // Ein Artikel ohne Nummer oder mit negativem Preis darf gar
-        // nicht erst entstehen. Danach muss niemand mehr nachprüfen.
         ArgumentException.ThrowIfNullOrWhiteSpace(artikelnummer);
         ArgumentException.ThrowIfNullOrWhiteSpace(bezeichnung);
-        ArgumentOutOfRangeException.ThrowIfNegative(anfangsbestand);
 
         Artikelnummer = artikelnummer;
         Bezeichnung = bezeichnung;
-        Bestand = anfangsbestand;
         AenderePreis(nettopreis);
     }
 
@@ -38,16 +29,13 @@ class Artikel
         Nettopreis = neuerPreis;
     }
 
-    // Gebucht wird nur, wenn genug da ist. Der Bestand kann dadurch
-    // niemals negativ werden, egal wer diese Methode aufruft.
-    public bool VersucheBuchung(int bewegung)
-    {
-        if (Bestand + bewegung < 0)
-        {
-            return false;
-        }
+    public abstract bool VersucheEntnahme(int menge);
 
-        Bestand += bewegung;
-        return true;
-    }
+    // Der Normalfall. Wer davon abweicht, überschreibt ihn.
+    public virtual decimal ErmittleRabattsatz(
+        int menge, IRabattregel rabattregel) =>
+        rabattregel.BerechneRabattsatz(menge);
+
+    public override string ToString() =>
+        $"{Artikelnummer} {Bezeichnung}";
 }

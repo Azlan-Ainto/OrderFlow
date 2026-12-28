@@ -5,18 +5,21 @@ class Auftragsposition
     public Artikel Artikel { get; }
     public int Menge { get; }
     public decimal Einzelpreis { get; }
+    public decimal Rabattsatz { get; }
 
     public decimal Nettosumme =>
-        Preisrechner.BerechneNettosumme(Einzelpreis, Menge);
+        Preisrechner.BerechneNettosumme(Einzelpreis, Menge, Rabattsatz);
 
-    public Auftragsposition(Artikel artikel, int menge)
+    public Auftragsposition(
+        Artikel artikel, int menge, IRabattregel rabattregel)
     {
         ArgumentOutOfRangeException.ThrowIfNegativeOrZero(menge);
         Artikel = artikel;
         Menge = menge;
 
-        // Der Preis wird festgehalten. Wird der Artikel später teurer,
-        // darf sich ein alter Auftrag nicht mehr ändern.
+        // Preis und Rabatt werden festgehalten. Ändern sie sich später,
+        // darf sich ein alter Auftrag nicht mitändern.
         Einzelpreis = artikel.Nettopreis;
+        Rabattsatz = artikel.ErmittleRabattsatz(menge, rabattregel);
     }
 }

@@ -39,12 +39,13 @@ class Auftrag
     // beides oder keines von beiden.
     public bool VersucheHinzufuegen(Artikel artikel, int menge)
     {
-        if (!artikel.VersucheBuchung(-menge))
+        if (!artikel.VersucheEntnahme(menge))
         {
             return false;
         }
 
-        positionen.Add(new Auftragsposition(artikel, menge));
+        positionen.Add(new Auftragsposition(
+            artikel, menge, Kunde.Rabattregel));
         return true;
     }
 }

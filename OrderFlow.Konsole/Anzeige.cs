@@ -32,13 +32,12 @@ static class Anzeige
     public static void ZeigeArtikelliste(
         IReadOnlyCollection<Artikel> alleArtikel)
     {
-        Console.WriteLine("Nummer  Bezeichnung          Preis  Bestand");
+        Console.WriteLine("Nummer  Bezeichnung          Preis  Verfügbar");
         foreach (Artikel artikel in alleArtikel)
         {
             Console.WriteLine(
                 $"{artikel.Artikelnummer,-8}{artikel.Bezeichnung,-17}" +
-                $"{artikel.Nettopreis,9:C}{artikel.Bestand,9}  " +
-                artikel.Status);
+                $"{artikel.Nettopreis,9:C}  {artikel.Verfuegbarkeit}");
         }
         Console.WriteLine($"{alleArtikel.Count} Artikel");
     }
@@ -48,8 +47,9 @@ static class Anzeige
     {
         foreach (Kunde kunde in alleKunden)
         {
-            Console.WriteLine(
-                $"{kunde.Kundennummer}  {kunde.Name}, {kunde.Ort}");
+            Console.WriteLine(kunde);
+            Console.WriteLine($"      {kunde.Adresse}");
+            Console.WriteLine($"      {kunde.Rabattregel.Bezeichnung}");
         }
     }
 
@@ -57,27 +57,33 @@ static class Anzeige
     {
         Console.WriteLine($"Auftrag {auftrag.Auftragsnummer} " +
             $"vom {auftrag.Datum:dd.MM.yyyy}");
-        Console.WriteLine($"{auftrag.Kunde.Name}, {auftrag.Kunde.Ort}");
+        Console.WriteLine(auftrag.Kunde.Name);
+        Console.WriteLine(auftrag.Kunde.Adresse);
 
         foreach (Auftragsposition position in auftrag.Positionen)
         {
+            Artikel artikel = position.Artikel;
             Console.WriteLine(
-                $"{position.Menge,5} x {position.Artikel.Bezeichnung,-17}" +
-                $"{position.Nettosumme,12:C}");
+                $"{position.Menge,5} {artikel.Einheit,-6}" +
+                $"{artikel.Bezeichnung,-17}" +
+                $"{position.Rabattsatz,5:P0}{position.Nettosumme,12:C}");
         }
 
-        Console.WriteLine($"{"Netto",25}{auftrag.Nettosumme,12:C}");
-        Console.WriteLine($"{"Brutto",25}{auftrag.Bruttosumme,12:C}");
+        Console.WriteLine($"{"Netto",28}{auftrag.Nettosumme,18:C}");
+        Console.WriteLine($"{"Brutto",28}{auftrag.Bruttosumme,18:C}");
     }
 
-    public static void ZeigePreisstaffel(Artikel artikel)
+    public static void ZeigePreisstaffel(
+        Artikel artikel, IRabattregel rabattregel)
     {
+        Console.WriteLine($"{artikel}, {rabattregel.Bezeichnung}");
         Console.WriteLine(" Menge  Rabatt   Bruttosumme");
         foreach (int menge in Staffelmengen)
         {
-            decimal rabattsatz = Preisrechner.BerechneRabattsatz(menge);
+            decimal rabattsatz =
+                artikel.ErmittleRabattsatz(menge, rabattregel);
             decimal bruttosumme = Preisrechner.BerechneBruttosumme(
-                artikel.Nettopreis, menge);
+                artikel.Nettopreis, menge, rabattsatz);
 
             Console.WriteLine(
                 $"{menge,6}{rabattsatz,8:P0}{bruttosumme,14:C}");

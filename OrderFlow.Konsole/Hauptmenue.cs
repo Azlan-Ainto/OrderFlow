@@ -52,11 +52,22 @@ class Hauptmenue
 
     void ErfasseArtikel()
     {
-        Artikel artikel = new(
-            Eingabe.LiesText("Artikelnummer: "),
-            Eingabe.LiesText("Bezeichnung: "),
-            Eingabe.LiesPreis("Nettopreis in Euro: "),
-            Eingabe.LiesGanzzahl("Anfangsbestand: ", minimum: 0));
+        string nummer = Eingabe.LiesText("Artikelnummer: ");
+        string bezeichnung = Eingabe.LiesText("Bezeichnung: ");
+        decimal preis = Eingabe.LiesPreis("Nettopreis in Euro: ");
+
+        Artikel artikel;
+        if (Eingabe.LiesJaNein("Liegt im Lager? (j/n) "))
+        {
+            int bestand =
+                Eingabe.LiesGanzzahl("Anfangsbestand: ", minimum: 0);
+            artikel = new Lagerartikel(
+                nummer, bezeichnung, preis, bestand);
+        }
+        else
+        {
+            artikel = new Dienstleistung(nummer, bezeichnung, preis);
+        }
 
         Console.WriteLine(lager.VersucheHinzufuegen(artikel)
             ? $"{artikel.Bezeichnung} wurde erfasst."
@@ -68,7 +79,7 @@ class Hauptmenue
         Artikel? artikel = WaehleArtikel();
         if (artikel is not null)
         {
-            Anzeige.ZeigePreisstaffel(artikel);
+            Anzeige.ZeigePreisstaffel(artikel, new Mengenrabatt());
         }
     }
 
@@ -80,10 +91,17 @@ class Hauptmenue
             return;
         }
 
+        // Nur Lagerartikel haben einen Bestand.
+        if (artikel is not Lagerartikel lagerartikel)
+        {
+            Console.WriteLine($"{artikel} hat keinen Bestand.");
+            return;
+        }
+
         int bewegung = Eingabe.LiesGanzzahl("Bewegung (+/-): ");
-        Console.WriteLine(artikel.VersucheBuchung(bewegung)
-            ? $"Neuer Bestand: {artikel.Bestand} Stück"
-            : $"Nur {artikel.Bestand} Stück auf Lager.");
+        Console.WriteLine(lagerartikel.VersucheBuchung(bewegung)
+            ? $"Neuer Bestand: {lagerartikel.Bestand} Stück"
+            : $"Nur {lagerartikel.Bestand} Stück auf Lager.");
     }
 
     void AenderePreis()
@@ -100,8 +118,13 @@ class Hauptmenue
 
     void ErfasseKunde()
     {
-        Kunde kunde = new(
-            Eingabe.LiesText("Name: "), Eingabe.LiesText("Ort: "));
+        string name = Eingabe.LiesText("Name: ");
+        Adresse adresse = new(
+            Eingabe.LiesText("Straße: "),
+            Eingabe.LiesText("Postleitzahl: "),
+            Eingabe.LiesText("Ort: "));
+
+        Kunde kunde = new(name, adresse);
         kunden.FuegeHinzu(kunde);
         Console.WriteLine($"Kundennummer: {kunde.Kundennummer}");
     }
@@ -126,6 +149,7 @@ class Hauptmenue
         if (auftrag.Positionen.Count > 0)
         {
             auftraege.Add(auftrag);
+            kunde.VermerkeAuftrag();
             Anzeige.ZeigeAuftrag(auftrag);
         }
     }
@@ -141,7 +165,7 @@ class Hauptmenue
         int menge = Eingabe.LiesGanzzahl("Menge: ", minimum: 1);
         if (!auftrag.VersucheHinzufuegen(artikel, menge))
         {
-            Console.WriteLine($"Nur {artikel.Bestand} Stück auf Lager.");
+            Console.WriteLine($"Verfügbar: {artikel.Verfuegbarkeit}");
         }
     }
 

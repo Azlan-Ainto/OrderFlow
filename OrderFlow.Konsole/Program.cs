@@ -1,4 +1,4 @@
-// OrderFlow – Kapitel 6: Collections & Generics
+// OrderFlow – Kapitel 7: OOP für Fortgeschrittene
 using System.Globalization;
 using System.Text;
 using OrderFlow.Konsole;

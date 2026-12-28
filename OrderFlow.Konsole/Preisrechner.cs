@@ -7,21 +7,9 @@ static class Preisrechner
 {
     const decimal Mehrwertsteuersatz = 0.19m;
 
-    public static decimal BerechneRabattsatz(int menge)
-    {
-        return menge switch
-        {
-            >= 100 => 0.10m,
-            >= 50 => 0.05m,
-            >= 10 => 0.02m,
-            _ => 0m
-        };
-    }
-
     public static decimal BerechneNettosumme(
-        decimal nettopreis, int menge)
+        decimal nettopreis, int menge, decimal rabattsatz)
     {
-        decimal rabattsatz = BerechneRabattsatz(menge);
         return Runde(nettopreis * menge * (1 - rabattsatz));
     }
 
@@ -31,9 +19,10 @@ static class Preisrechner
     }
 
     public static decimal BerechneBruttosumme(
-        decimal nettopreis, int menge)
+        decimal nettopreis, int menge, decimal rabattsatz)
     {
-        decimal nettosumme = BerechneNettosumme(nettopreis, menge);
+        decimal nettosumme =
+            BerechneNettosumme(nettopreis, menge, rabattsatz);
         return nettosumme + BerechneSteuer(nettosumme);
     }
 
