@@ -53,4 +53,6 @@ public class Lagerartikel : Artikel
 
         Bestand -= menge;
     }
+
+    public override void NimmZurueck(int menge) => BucheZugang(menge);
 }

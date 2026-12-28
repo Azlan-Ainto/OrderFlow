@@ -14,7 +14,7 @@ public static class Auswertung
 
     public static List<Monatsumsatz> ErmittleMonatsumsaetze(
         IEnumerable<Auftrag> auftraege) =>
-        auftraege
+        NurGueltige(auftraege)
             .GroupBy(auftrag => ErsterDesMonats(auftrag.Datum))
             .Select(gruppe => new Monatsumsatz(
                 gruppe.Key,
@@ -27,7 +27,7 @@ public static class Auswertung
     // die Reihenfolge davon ab, wer zuerst bestellt hat.
     public static List<Kundenumsatz> ErmittleTopKunden(
         IEnumerable<Auftrag> auftraege, int anzahl) =>
-        auftraege
+        NurGueltige(auftraege)
             .GroupBy(auftrag => auftrag.Kunde)
             .Select(gruppe => new Kundenumsatz(
                 gruppe.Key,
@@ -40,7 +40,7 @@ public static class Auswertung
 
     public static List<Artikelabsatz> ErmittleArtikelabsatz(
         IEnumerable<Auftrag> auftraege) =>
-        auftraege
+        NurGueltige(auftraege)
             .SelectMany(auftrag => auftrag.Positionen)
             .GroupBy(position => position.Artikel)
             .Select(gruppe => new Artikelabsatz(
@@ -49,6 +49,11 @@ public static class Auswertung
                 gruppe.Sum(position => position.Nettosumme)))
             .OrderByDescending(absatz => absatz.Nettosumme)
             .ToList();
+
+    // Stornierte Aufträge sind kein Umsatz.
+    static IEnumerable<Auftrag> NurGueltige(
+        IEnumerable<Auftrag> auftraege) =>
+        auftraege.Where(auftrag => !auftrag.IstStorniert);
 
     static DateOnly ErsterDesMonats(DateOnly datum) =>
         new(datum.Year, datum.Month, 1);

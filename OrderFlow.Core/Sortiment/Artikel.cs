@@ -31,6 +31,9 @@ public abstract class Artikel
 
     public abstract void Entnehme(int menge);
 
+    // Das Gegenstück zu Entnehme, wenn ein Auftrag storniert wird.
+    public abstract void NimmZurueck(int menge);
+
     // Der Normalfall. Wer davon abweicht, überschreibt ihn.
     public virtual decimal ErmittleRabattsatz(
         int menge, IRabattregel rabattregel) =>

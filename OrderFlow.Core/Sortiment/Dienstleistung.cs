@@ -17,6 +17,10 @@ public class Dienstleistung : Artikel
     {
     }
 
+    public override void NimmZurueck(int menge)
+    {
+    }
+
     // Arbeitszeit wird nicht billiger, wenn man mehr davon kauft.
     public override decimal ErmittleRabattsatz(
         int menge, IRabattregel rabattregel) => 0m;

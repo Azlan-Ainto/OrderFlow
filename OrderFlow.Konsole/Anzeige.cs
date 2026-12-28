@@ -16,7 +16,9 @@ static class Anzeige
         "Auftrag anlegen",
         "Auftragsliste",
         "Auswertungen",
-        "Mindestbestand festlegen"
+        "Mindestbestand festlegen",
+        "Auftrag stornieren",
+        "Kunde suchen"
     ];
 
     static readonly int[] Staffelmengen = [1, 10, 50, 100];
@@ -61,6 +63,12 @@ static class Anzeige
     {
         Console.WriteLine($"Auftrag {auftrag.Auftragsnummer} " +
             $"vom {auftrag.Datum:dd.MM.yyyy}");
+        if (auftrag.IstStorniert)
+        {
+            Console.WriteLine(
+                $"*** STORNIERT am {auftrag.StorniertAm:dd.MM.yyyy} ***");
+        }
+
         Console.WriteLine(auftrag.Kunde.Name);
         Console.WriteLine(auftrag.Kunde.Adresse);
 
