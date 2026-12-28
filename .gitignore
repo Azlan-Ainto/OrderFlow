@@ -6,3 +6,8 @@ obj/
 .vs/
 *.user
 *.suo
+
+# Übungsdatenbanken
+*.db
+*.db-shm
+*.db-wal
