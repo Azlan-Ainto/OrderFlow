@@ -1,3 +1,4 @@
+using Microsoft.EntityFrameworkCore;
 using OrderFlow.Core;
 
 namespace OrderFlow.Daten;
@@ -7,27 +8,27 @@ public class KundenRepositoryInDatenbank(OrderFlowKontext kontext)
 {
     const int ErsteNummer = 10001;
 
-    public IReadOnlyCollection<Kunde> LadeAlle() =>
-        kontext.Kunden
+    public async Task<IReadOnlyCollection<Kunde>> LadeAlleAsync() =>
+        await kontext.Kunden
             .OrderBy(kunde => kunde.Kundennummer)
-            .ToList();
+            .ToListAsync();
 
-    public Kunde? Finde(int kundennummer) =>
-        kontext.Kunden.SingleOrDefault(
+    public Task<Kunde?> FindeAsync(int kundennummer) =>
+        kontext.Kunden.SingleOrDefaultAsync(
             kunde => kunde.Kundennummer == kundennummer);
 
-    public void FuegeHinzu(Kunde kunde)
+    public async Task FuegeHinzuAsync(Kunde kunde)
     {
         // Das Fragezeichen macht aus einer leeren Tabelle ein null
         // statt einer Ausnahme.
-        int? hoechste = kontext.Kunden
-            .Max(vorhanden => (int?)vorhanden.Kundennummer);
+        int? hoechste = await kontext.Kunden
+            .MaxAsync(vorhanden => (int?)vorhanden.Kundennummer);
         kunde.WeiseNummerZu(hoechste + 1 ?? ErsteNummer);
 
         kontext.Kunden.Add(kunde);
-        kontext.Sichere();
+        await kontext.SichereAsync();
     }
 
     // Der Kontext hat sich gemerkt, was sich am Kunden geändert hat.
-    public void Aktualisiere(Kunde kunde) => kontext.Sichere();
+    public Task AktualisiereAsync(Kunde kunde) => kontext.SichereAsync();
 }

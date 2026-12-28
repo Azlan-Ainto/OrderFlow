@@ -8,21 +8,21 @@ public class AuftragRepositoryInDatenbank(OrderFlowKontext kontext)
 {
     const int ErsteNummer = 1001;
 
-    public IReadOnlyCollection<Auftrag> LadeAlle() =>
-        kontext.Auftraege
+    public async Task<IReadOnlyCollection<Auftrag>> LadeAlleAsync() =>
+        await kontext.Auftraege
             .Include(auftrag => auftrag.Kunde)
             .Include(auftrag => auftrag.Positionen)
                 .ThenInclude(position => position.Artikel)
             .OrderBy(auftrag => auftrag.Auftragsnummer)
-            .ToList();
+            .ToListAsync();
 
-    public void FuegeHinzu(Auftrag auftrag)
+    public async Task FuegeHinzuAsync(Auftrag auftrag)
     {
-        int? hoechste = kontext.Auftraege
-            .Max(vorhanden => (int?)vorhanden.Auftragsnummer);
+        int? hoechste = await kontext.Auftraege
+            .MaxAsync(vorhanden => (int?)vorhanden.Auftragsnummer);
         auftrag.WeiseNummerZu(hoechste + 1 ?? ErsteNummer);
 
         kontext.Auftraege.Add(auftrag);
-        kontext.Sichere();
+        await kontext.SichereAsync();
     }
 }

@@ -8,25 +8,28 @@ public abstract class ArtikelRepositoryVertrag
     protected abstract IArtikelRepository Erstelle();
 
     [Fact]
-    public void Gross_und_Kleinschreibung_ist_egal()
+    public async Task Gross_und_Kleinschreibung_ist_egal()
     {
         IArtikelRepository sortiment = Erstelle();
-        sortiment.VersucheHinzufuegen(Testdaten.NeuerArtikel("A-1001"));
+        await sortiment.VersucheHinzufuegenAsync(
+            Testdaten.NeuerArtikel("A-1001"));
 
-        Assert.Equal("A-1001", sortiment.Finde("a-1001")?.Artikelnummer);
+        Artikel? gefunden = await sortiment.FindeAsync("a-1001");
+
+        Assert.Equal("A-1001", gefunden?.Artikelnummer);
     }
 
     [Fact]
-    public void Eine_vergebene_Nummer_wird_abgelehnt()
+    public async Task Eine_vergebene_Nummer_wird_abgelehnt()
     {
         IArtikelRepository sortiment = Erstelle();
-        Assert.True(sortiment.VersucheHinzufuegen(
+        Assert.True(await sortiment.VersucheHinzufuegenAsync(
             Testdaten.NeuerArtikel("A-1001")));
 
-        Assert.False(sortiment.VersucheHinzufuegen(
+        Assert.False(await sortiment.VersucheHinzufuegenAsync(
             Testdaten.NeuerArtikel("a-1001")));
 
-        Assert.Single(sortiment.LadeAlle());
+        Assert.Single(await sortiment.LadeAlleAsync());
     }
 }
 

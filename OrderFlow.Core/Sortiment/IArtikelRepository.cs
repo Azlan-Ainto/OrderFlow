@@ -2,13 +2,13 @@ namespace OrderFlow.Core;
 
 public interface IArtikelRepository
 {
-    IReadOnlyCollection<Artikel> LadeAlle();
+    Task<IReadOnlyCollection<Artikel>> LadeAlleAsync();
 
     // Liefert null, wenn es die Nummer nicht gibt.
-    Artikel? Finde(string artikelnummer);
+    Task<Artikel?> FindeAsync(string artikelnummer);
 
     // Liefert false, wenn die Nummer schon vergeben ist.
-    bool VersucheHinzufuegen(Artikel artikel);
+    Task<bool> VersucheHinzufuegenAsync(Artikel artikel);
 
-    void Aktualisiere(Artikel artikel);
+    Task AktualisiereAsync(Artikel artikel);
 }

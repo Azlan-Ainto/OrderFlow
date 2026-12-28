@@ -18,11 +18,11 @@ public class OrderFlowKontext(DbContextOptions<OrderFlowKontext> optionen)
 
     // Schreibt alles, was sich seit dem Laden geändert hat, in einer
     // einzigen Transaktion.
-    public void Sichere()
+    public async Task SichereAsync()
     {
         try
         {
-            SaveChanges();
+            await SaveChangesAsync();
         }
         catch (DbUpdateConcurrencyException)
         {

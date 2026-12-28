@@ -2,8 +2,8 @@ namespace OrderFlow.Core;
 
 public interface IAuftragRepository
 {
-    IReadOnlyCollection<Auftrag> LadeAlle();
+    Task<IReadOnlyCollection<Auftrag>> LadeAlleAsync();
 
     // Vergibt dabei die Auftragsnummer.
-    void FuegeHinzu(Auftrag auftrag);
+    Task FuegeHinzuAsync(Auftrag auftrag);
 }

@@ -8,11 +8,13 @@ public class AuftragRepositoryImSpeicher : IAuftragRepository
 
     readonly List<Auftrag> auftraege = [];
 
-    public IReadOnlyCollection<Auftrag> LadeAlle() => auftraege;
+    public Task<IReadOnlyCollection<Auftrag>> LadeAlleAsync() =>
+        Task.FromResult<IReadOnlyCollection<Auftrag>>(auftraege);
 
-    public void FuegeHinzu(Auftrag auftrag)
+    public Task FuegeHinzuAsync(Auftrag auftrag)
     {
         auftrag.WeiseNummerZu(ErsteNummer + auftraege.Count);
         auftraege.Add(auftrag);
+        return Task.CompletedTask;
     }
 }

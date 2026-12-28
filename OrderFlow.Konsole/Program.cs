@@ -1,4 +1,4 @@
-// OrderFlow – Kapitel 14: Datenbank mit Entity Framework Core
+// OrderFlow – Kapitel 15: Async und Await
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;
@@ -36,7 +36,7 @@ dienste.AddSingleton<Hauptmenue>();
 
 // 2. Bauen: Fehlende Anmeldungen und falsche Lebensdauern fallen hier
 // auf und nicht erst später.
-using ServiceProvider anbieter = dienste.BuildServiceProvider(
+await using ServiceProvider anbieter = dienste.BuildServiceProvider(
     new ServiceProviderOptions
     {
         ValidateOnBuild = true,
@@ -47,15 +47,16 @@ using ServiceProvider anbieter = dienste.BuildServiceProvider(
 var protokoll = anbieter.GetRequiredService<ILogger<Program>>();
 protokoll.LogInformation("OrderFlow gestartet");
 
-using (IServiceScope start = anbieter.CreateScope())
+await using (AsyncServiceScope start = anbieter.CreateAsyncScope())
 {
     IServiceProvider dienst = start.ServiceProvider;
-    dienst.GetRequiredService<OrderFlowKontext>().Database.Migrate();
-    dienst.GetRequiredService<Ersteinrichtung>()
-        .FuehreAus(Path.Combine(datenordner, "artikel.csv"));
+    await dienst.GetRequiredService<OrderFlowKontext>()
+        .Database.MigrateAsync();
+    await dienst.GetRequiredService<Ersteinrichtung>()
+        .FuehreAusAsync(Path.Combine(datenordner, "artikel.csv"));
 }
 
-anbieter.GetRequiredService<Hauptmenue>().Starte();
+await anbieter.GetRequiredService<Hauptmenue>().StarteAsync();
 
 protokoll.LogInformation("OrderFlow beendet");
 Console.WriteLine("Bis zum nächsten Mal!");

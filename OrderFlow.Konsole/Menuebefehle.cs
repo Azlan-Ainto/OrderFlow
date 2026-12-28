@@ -11,28 +11,28 @@ class Menuebefehle(
     Auftragsverwaltung verwaltung,
     ILogger<Menuebefehle> protokoll)
 {
-    public void FuehreAus(string auswahl)
+    public async Task FuehreAusAsync(string auswahl)
     {
         switch (auswahl)
         {
-            case "1": ErfasseArtikel(); break;
-            case "2": Anzeige.ZeigeArtikelliste(sortiment.LadeAlle()); break;
-            case "3": ZeigePreisstaffel(); break;
-            case "4": BucheLagerbewegung(); break;
-            case "5": AenderePreis(); break;
-            case "6": ErfasseKunde(); break;
-            case "7": Anzeige.ZeigeKundenliste(kunden.LadeAlle()); break;
-            case "8": LegeAuftragAn(); break;
-            case "9": ZeigeAuftraege(); break;
-            case "10": ZeigeAuswertungen(); break;
-            case "11": LegeMindestbestandFest(); break;
+            case "1": await ErfasseArtikelAsync(); break;
+            case "2": await ZeigeArtikellisteAsync(); break;
+            case "3": await ZeigePreisstaffelAsync(); break;
+            case "4": await BucheLagerbewegungAsync(); break;
+            case "5": await AenderePreisAsync(); break;
+            case "6": await ErfasseKundeAsync(); break;
+            case "7": await ZeigeKundenlisteAsync(); break;
+            case "8": await LegeAuftragAnAsync(); break;
+            case "9": await ZeigeAuftraegeAsync(); break;
+            case "10": await ZeigeAuswertungenAsync(); break;
+            case "11": await LegeMindestbestandFestAsync(); break;
             default:
                 Console.WriteLine($"\"{auswahl}\" steht nicht im Menü.");
                 break;
         }
     }
 
-    void ErfasseArtikel()
+    async Task ErfasseArtikelAsync()
     {
         string nummer = Eingabe.LiesText("Artikelnummer: ");
         string bezeichnung = Eingabe.LiesText("Bezeichnung: ");
@@ -51,23 +51,29 @@ class Menuebefehle(
             artikel = new Dienstleistung(nummer, bezeichnung, preis);
         }
 
-        Console.WriteLine(sortiment.VersucheHinzufuegen(artikel)
+        Console.WriteLine(await sortiment.VersucheHinzufuegenAsync(artikel)
             ? $"{artikel.Bezeichnung} wurde erfasst."
             : $"Die Nummer {artikel.Artikelnummer} gibt es schon.");
     }
 
-    void ZeigePreisstaffel()
+    async Task ZeigeArtikellisteAsync() =>
+        Anzeige.ZeigeArtikelliste(await sortiment.LadeAlleAsync());
+
+    async Task ZeigeKundenlisteAsync() =>
+        Anzeige.ZeigeKundenliste(await kunden.LadeAlleAsync());
+
+    async Task ZeigePreisstaffelAsync()
     {
-        Artikel? artikel = WaehleArtikel();
+        Artikel? artikel = await WaehleArtikelAsync();
         if (artikel is not null)
         {
             Anzeige.ZeigePreisstaffel(artikel, new Mengenrabatt());
         }
     }
 
-    void BucheLagerbewegung()
+    async Task BucheLagerbewegungAsync()
     {
-        Artikel? artikel = WaehleArtikel();
+        Artikel? artikel = await WaehleArtikelAsync();
         if (artikel is null)
         {
             return;
@@ -90,24 +96,24 @@ class Menuebefehle(
             lagerartikel.Entnehme(-bewegung);
         }
 
-        sortiment.Aktualisiere(lagerartikel);
+        await sortiment.AktualisiereAsync(lagerartikel);
         Console.WriteLine($"Neuer Bestand: {lagerartikel.Bestand} Stück");
     }
 
-    void AenderePreis()
+    async Task AenderePreisAsync()
     {
-        Artikel? artikel = WaehleArtikel();
+        Artikel? artikel = await WaehleArtikelAsync();
         if (artikel is null)
         {
             return;
         }
 
         artikel.AenderePreis(Eingabe.LiesPreis("Neuer Nettopreis: "));
-        sortiment.Aktualisiere(artikel);
+        await sortiment.AktualisiereAsync(artikel);
         Console.WriteLine($"Neuer Preis: {artikel.Nettopreis:C}");
     }
 
-    void ErfasseKunde()
+    async Task ErfasseKundeAsync()
     {
         string name = Eingabe.LiesText("Name: ");
         Adresse adresse = new(
@@ -116,14 +122,14 @@ class Menuebefehle(
             Eingabe.LiesText("Ort: "));
 
         Kunde kunde = new(name, adresse);
-        kunden.FuegeHinzu(kunde);
+        await kunden.FuegeHinzuAsync(kunde);
         Console.WriteLine($"Kundennummer: {kunde.Kundennummer}");
     }
 
-    void LegeAuftragAn()
+    async Task LegeAuftragAnAsync()
     {
         int nummer = Eingabe.LiesGanzzahl("Kundennummer: ");
-        Kunde? kunde = kunden.Finde(nummer);
+        Kunde? kunde = await kunden.FindeAsync(nummer);
         if (kunde is null)
         {
             Console.WriteLine($"Kunde {nummer} ist nicht bekannt.");
@@ -133,16 +139,16 @@ class Menuebefehle(
         Auftrag auftrag = verwaltung.Beginne(kunde);
         do
         {
-            ErfassePosition(auftrag);
+            await ErfassePositionAsync(auftrag);
         } while (Eingabe.LiesJaNein("Weitere Position? (j/n) "));
 
-        verwaltung.NimmAn(auftrag);
+        await verwaltung.NimmAnAsync(auftrag);
         Anzeige.ZeigeAuftrag(auftrag);
     }
 
-    void ErfassePosition(Auftrag auftrag)
+    async Task ErfassePositionAsync(Auftrag auftrag)
     {
-        Artikel? artikel = WaehleArtikel();
+        Artikel? artikel = await WaehleArtikelAsync();
         if (artikel is null)
         {
             return;
@@ -164,9 +170,10 @@ class Menuebefehle(
         }
     }
 
-    void ZeigeAuftraege()
+    async Task ZeigeAuftraegeAsync()
     {
-        IReadOnlyCollection<Auftrag> auftraege = verwaltung.LadeAlle();
+        IReadOnlyCollection<Auftrag> auftraege =
+            await verwaltung.LadeAlleAsync();
         foreach (Auftrag auftrag in auftraege)
         {
             Anzeige.ZeigeAuftrag(auftrag);
@@ -175,9 +182,10 @@ class Menuebefehle(
         Console.WriteLine($"Anzahl Aufträge: {auftraege.Count}");
     }
 
-    void ZeigeAuswertungen()
+    async Task ZeigeAuswertungenAsync()
     {
-        IReadOnlyCollection<Auftrag> auftraege = verwaltung.LadeAlle();
+        IReadOnlyCollection<Auftrag> auftraege =
+            await verwaltung.LadeAlleAsync();
 
         Anzeige.ZeigeMonatsumsaetze(
             Auswertung.ErmittleMonatsumsaetze(auftraege));
@@ -186,12 +194,13 @@ class Menuebefehle(
         Anzeige.ZeigeArtikelabsatz(
             Auswertung.ErmittleArtikelabsatz(auftraege));
         Anzeige.ZeigeKritischeBestaende(
-            Auswertung.ErmittleKritischeBestaende(sortiment.LadeAlle()));
+            Auswertung.ErmittleKritischeBestaende(
+                await sortiment.LadeAlleAsync()));
     }
 
-    void LegeMindestbestandFest()
+    async Task LegeMindestbestandFestAsync()
     {
-        if (WaehleArtikel() is not Lagerartikel artikel)
+        if (await WaehleArtikelAsync() is not Lagerartikel artikel)
         {
             Console.WriteLine("Einen Mindestbestand hat nur Lagerware.");
             return;
@@ -199,14 +208,14 @@ class Menuebefehle(
 
         artikel.LegeMindestbestandFest(
             Eingabe.LiesGanzzahl("Mindestbestand: ", minimum: 0));
-        sortiment.Aktualisiere(artikel);
+        await sortiment.AktualisiereAsync(artikel);
         Console.WriteLine($"{artikel}: {artikel.Verfuegbarkeit}");
     }
 
-    Artikel? WaehleArtikel()
+    async Task<Artikel?> WaehleArtikelAsync()
     {
         string nummer = Eingabe.LiesText("Artikelnummer: ");
-        Artikel? artikel = sortiment.Finde(nummer);
+        Artikel? artikel = await sortiment.FindeAsync(nummer);
         if (artikel is null)
         {
             Console.WriteLine($"Artikel {nummer} ist nicht bekannt.");
