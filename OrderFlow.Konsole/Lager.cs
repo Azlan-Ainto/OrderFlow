@@ -10,7 +10,7 @@ static class Lager
         int bestand, int bewegung, out int neuerBestand)
     {
         neuerBestand = bestand + bewegung;
-        if (neuerBestand < 0)
+        if (neuerBestand <= 0)
         {
             neuerBestand = bestand;
             return false;

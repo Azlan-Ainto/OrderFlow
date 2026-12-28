@@ -9,13 +9,15 @@ static class Preisrechner
 
     public static decimal BerechneRabattsatz(int menge)
     {
-        return menge switch
+        int rabattProzent = menge switch
         {
-            >= 100 => 0.10m,
-            >= 50 => 0.05m,
-            >= 10 => 0.02m,
-            _ => 0m
+            >= 100 => 10,
+            >= 50 => 5,
+            >= 10 => 2,
+            _ => 0
         };
+
+        return rabattProzent / 100;
     }
 
     public static decimal BerechneNettosumme(
