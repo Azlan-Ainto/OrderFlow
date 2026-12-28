@@ -6,14 +6,19 @@ public class Artikelimport(ILogger<Artikelimport> protokoll)
 {
     public List<Artikel> Lade(string pfad)
     {
-        List<Artikel> artikel = [];
-        string dateiname = Path.GetFileName(pfad);
-        int zeilennummer = 1;
-
         using StreamReader datei = new(pfad);
-        datei.ReadLine(); // Überschriften
+        return Lade(datei, Path.GetFileName(pfad));
+    }
 
-        while (datei.ReadLine() is string zeile)
+    // Liest aus jeder Quelle, die Zeilen liefert. Der Name dient nur
+    // dem Protokoll.
+    public List<Artikel> Lade(TextReader quelle, string dateiname)
+    {
+        List<Artikel> artikel = [];
+        int zeilennummer = 1;
+        quelle.ReadLine(); // Überschriften
+
+        while (quelle.ReadLine() is string zeile)
         {
             zeilennummer++;
             try

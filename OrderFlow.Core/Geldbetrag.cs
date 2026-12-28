@@ -11,10 +11,13 @@ public static class Geldbetrag
     const NumberStyles Format =
         NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
 
+    // Fest auf Deutsch, nicht auf die Sprache des Rechners: Unsere
+    // Preislisten schreiben "4,99", egal wo das Programm läuft.
+    static readonly CultureInfo Deutsch = new("de-DE");
+
     public static decimal Lies(string text) =>
-        decimal.Parse(text, Format, CultureInfo.CurrentCulture);
+        decimal.Parse(text, Format, Deutsch);
 
     public static bool VersucheZuLesen(string text, out decimal betrag) =>
-        decimal.TryParse(
-            text, Format, CultureInfo.CurrentCulture, out betrag);
+        decimal.TryParse(text, Format, Deutsch, out betrag);
 }
