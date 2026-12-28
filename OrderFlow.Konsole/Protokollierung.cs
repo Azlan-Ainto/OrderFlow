@@ -1,5 +1,5 @@
-using Microsoft.Extensions.Logging;
 using Serilog;
+using Serilog.Core;
 
 namespace OrderFlow.Konsole;
 
@@ -10,18 +10,15 @@ static class Protokollierung
         "{Exception}";
 
     // Pro Tag eine Datei, zum Beispiel orderflow-20270115.log.
-    public static ILoggerFactory Erstelle()
+    public static Logger ErstelleDateiausgabe()
     {
         string pfad = Path.Combine(
             AppContext.BaseDirectory, "protokoll", "orderflow-.log");
 
-        Serilog.Core.Logger dateiausgabe = new LoggerConfiguration()
+        return new LoggerConfiguration()
             .WriteTo.File(pfad,
                 outputTemplate: Zeilenformat,
                 rollingInterval: RollingInterval.Day)
             .CreateLogger();
-
-        return LoggerFactory.Create(einstellungen =>
-            einstellungen.AddSerilog(dateiausgabe, dispose: true));
     }
 }

@@ -2,12 +2,8 @@ using Microsoft.Extensions.Logging;
 
 namespace OrderFlow.Core;
 
-public class Artikelimport
+public class Artikelimport(ILogger<Artikelimport> protokoll)
 {
-    readonly ILogger protokoll;
-
-    public Artikelimport(ILogger protokoll) => this.protokoll = protokoll;
-
     public List<Artikel> Lade(string pfad)
     {
         List<Artikel> artikel = [];

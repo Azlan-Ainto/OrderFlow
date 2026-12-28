@@ -4,48 +4,63 @@ namespace OrderFlow.Konsole;
 
 // Kunden und Aufträge zum Ausprobieren. Sobald es eine Datenbank gibt,
 // kommen beide von dort.
-static class Beispieldaten
+class Beispieldaten(
+    IArtikelRepository sortiment,
+    IKundenRepository kunden,
+    Auftragsverwaltung verwaltung)
 {
-    public static void FuelleKunden(Kundenkartei kunden)
+    public void FuelleWennLeer()
     {
-        kunden.FuegeHinzu(new Kunde("Hausverwaltung Berg",
-            new Adresse("Musterweg 4", "58000", "Hagen")));
-        kunden.FuegeHinzu(new Kunde("Bäckerei Yilmaz",
-            new Adresse("Musterallee 17", "44000", "Dortmund")));
-        kunden.FuegeHinzu(new Kunde("Zahnarztpraxis Lindner",
-            new Adresse("Musterplatz 2", "45000", "Essen")));
-        kunden.FuegeHinzu(new Kunde("Café Rosenow",
-            new Adresse("Musterstraße 9", "58000", "Hagen")));
-    }
-
-    public static void FuelleAuftraege(
-        Lager lager, Kundenkartei kunden, Auftragsverwaltung verwaltung)
-    {
-        // Ohne Preisliste gibt es nichts, was man bestellen könnte.
-        if (lager.AlleArtikel.Count == 0)
+        if (kunden.LadeAlle().Count > 0)
         {
             return;
         }
 
-        LegeAn(new(2026, 11, 5), 10001, ("A-1001", 30), ("D-2001", 4));
-        LegeAn(new(2026, 11, 19), 10002, ("A-1002", 12), ("D-2001", 2));
-        LegeAn(new(2026, 12, 3), 10001, ("A-1003", 3), ("D-2001", 6));
-        LegeAn(new(2026, 12, 10), 10003, ("A-1004", 10), ("A-1002", 10),
-            ("D-2001", 8));
-        LegeAn(new(2026, 12, 17), 10001, ("A-1001", 50), ("A-1005", 8));
-        LegeAn(new(2027, 1, 7), 10002, ("A-1001", 10), ("A-1005", 2));
+        Kunde berg = LegeKundeAn("Hausverwaltung Berg",
+            new("Musterweg 4", "58000", "Hagen"));
+        Kunde yilmaz = LegeKundeAn("Bäckerei Yilmaz",
+            new("Musterallee 17", "44000", "Dortmund"));
+        Kunde lindner = LegeKundeAn("Zahnarztpraxis Lindner",
+            new("Musterplatz 2", "45000", "Essen"));
+        LegeKundeAn("Café Rosenow",
+            new("Musterstraße 9", "58000", "Hagen"));
 
-        void LegeAn(DateOnly datum, int kundennummer,
-            params (string Artikelnummer, int Menge)[] positionen)
+        // Ohne Preisliste gibt es nichts, was man bestellen könnte.
+        if (sortiment.LadeAlle().Count == 0)
         {
-            Kunde kunde = kunden.Finde(kundennummer)!;
-            Auftrag auftrag = new(kunde, datum);
-            foreach ((string artikelnummer, int menge) in positionen)
-            {
-                auftrag.FuegeHinzu(lager.Finde(artikelnummer)!, menge);
-            }
-
-            verwaltung.NimmAn(auftrag);
+            return;
         }
+
+        LegeAuftragAn(berg, new(2026, 11, 5),
+            ("A-1001", 30), ("D-2001", 4));
+        LegeAuftragAn(yilmaz, new(2026, 11, 19),
+            ("A-1002", 12), ("D-2001", 2));
+        LegeAuftragAn(berg, new(2026, 12, 3),
+            ("A-1003", 3), ("D-2001", 6));
+        LegeAuftragAn(lindner, new(2026, 12, 10),
+            ("A-1004", 10), ("A-1002", 10), ("D-2001", 8));
+        LegeAuftragAn(berg, new(2026, 12, 17),
+            ("A-1001", 50), ("A-1005", 8));
+        LegeAuftragAn(yilmaz, new(2027, 1, 7),
+            ("A-1001", 10), ("A-1005", 2));
+    }
+
+    Kunde LegeKundeAn(string name, Adresse adresse)
+    {
+        Kunde kunde = new(name, adresse);
+        kunden.FuegeHinzu(kunde);
+        return kunde;
+    }
+
+    void LegeAuftragAn(Kunde kunde, DateOnly datum,
+        params (string Artikelnummer, int Menge)[] positionen)
+    {
+        Auftrag auftrag = new(kunde, datum);
+        foreach ((string artikelnummer, int menge) in positionen)
+        {
+            auftrag.FuegeHinzu(sortiment.Finde(artikelnummer)!, menge);
+        }
+
+        verwaltung.NimmAn(auftrag);
     }
 }

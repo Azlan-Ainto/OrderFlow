@@ -1,13 +1,22 @@
+using Microsoft.Extensions.Logging;
+
 namespace OrderFlow.Core;
 
 // Hier steht, was im Betrieb passiert, wenn ein Auftrag angenommen
-// wird. Ob der Auftrag aus der Konsole, aus einer App oder aus einer
-// Datei kommt, spielt keine Rolle.
-public class Auftragsverwaltung
+// wird. Woher die Daten kommen und wohin sie gehen, wissen allein die
+// Repositorys.
+public class Auftragsverwaltung(
+    IAuftragRepository auftraege,
+    IKundenRepository kunden,
+    IArtikelRepository sortiment,
+    TimeProvider uhr,
+    ILogger<Auftragsverwaltung> protokoll)
 {
-    readonly List<Auftrag> auftraege = [];
+    public IReadOnlyCollection<Auftrag> LadeAlle() =>
+        auftraege.LadeAlle();
 
-    public IReadOnlyCollection<Auftrag> AlleAuftraege => auftraege;
+    public Auftrag Beginne(Kunde kunde) =>
+        new(kunde, DateOnly.FromDateTime(uhr.GetLocalNow().DateTime));
 
     public void NimmAn(Auftrag auftrag)
     {
@@ -17,7 +26,19 @@ public class Auftragsverwaltung
                 "Ein Auftrag braucht mindestens eine Position.");
         }
 
-        auftraege.Add(auftrag);
+        auftraege.FuegeHinzu(auftrag);
+
         auftrag.Kunde.VermerkeAuftrag();
+        kunden.Aktualisiere(auftrag.Kunde);
+
+        // Das Entnehmen hat die Bestände verändert.
+        foreach (Auftragsposition position in auftrag.Positionen)
+        {
+            sortiment.Aktualisiere(position.Artikel);
+        }
+
+        protokoll.LogInformation(
+            "Auftrag {Auftragsnummer} für Kunde {Kundennummer} angenommen",
+            auftrag.Auftragsnummer, auftrag.Kunde.Kundennummer);
     }
 }

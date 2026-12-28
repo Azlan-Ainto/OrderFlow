@@ -3,25 +3,14 @@ using OrderFlow.Core;
 
 namespace OrderFlow.Konsole;
 
-// Verbindet Menü und Daten. Lager, Kunden und Aufträge bekommt das
-// Hauptmenü von außen und muss nicht wissen, woher sie stammen.
-class Hauptmenue
+// Verbindet Menü und Daten. Was das Hauptmenü braucht, bekommt es von
+// außen und muss nicht wissen, was sich hinter den Verträgen verbirgt.
+class Hauptmenue(
+    IArtikelRepository sortiment,
+    IKundenRepository kunden,
+    Auftragsverwaltung verwaltung,
+    ILogger<Hauptmenue> protokoll)
 {
-    readonly Lager lager;
-    readonly Kundenkartei kunden;
-    readonly Auftragsverwaltung verwaltung;
-    readonly ILogger protokoll;
-
-    public Hauptmenue(
-        Lager lager, Kundenkartei kunden,
-        Auftragsverwaltung verwaltung, ILogger protokoll)
-    {
-        this.lager = lager;
-        this.kunden = kunden;
-        this.verwaltung = verwaltung;
-        this.protokoll = protokoll;
-    }
-
     public void Starte()
     {
         while (true)
@@ -60,12 +49,12 @@ class Hauptmenue
         switch (auswahl)
         {
             case "1": ErfasseArtikel(); break;
-            case "2": Anzeige.ZeigeArtikelliste(lager.AlleArtikel); break;
+            case "2": Anzeige.ZeigeArtikelliste(sortiment.LadeAlle()); break;
             case "3": ZeigePreisstaffel(); break;
             case "4": BucheLagerbewegung(); break;
             case "5": AenderePreis(); break;
             case "6": ErfasseKunde(); break;
-            case "7": Anzeige.ZeigeKundenliste(kunden.AlleKunden); break;
+            case "7": Anzeige.ZeigeKundenliste(kunden.LadeAlle()); break;
             case "8": LegeAuftragAn(); break;
             case "9": ZeigeAuftraege(); break;
             case "10": ZeigeAuswertungen(); break;
@@ -94,7 +83,7 @@ class Hauptmenue
             artikel = new Dienstleistung(nummer, bezeichnung, preis);
         }
 
-        Console.WriteLine(lager.VersucheHinzufuegen(artikel)
+        Console.WriteLine(sortiment.VersucheHinzufuegen(artikel)
             ? $"{artikel.Bezeichnung} wurde erfasst."
             : $"Die Nummer {artikel.Artikelnummer} gibt es schon.");
     }
@@ -133,6 +122,7 @@ class Hauptmenue
             lagerartikel.Entnehme(-bewegung);
         }
 
+        sortiment.Aktualisiere(lagerartikel);
         Console.WriteLine($"Neuer Bestand: {lagerartikel.Bestand} Stück");
     }
 
@@ -145,6 +135,7 @@ class Hauptmenue
         }
 
         artikel.AenderePreis(Eingabe.LiesPreis("Neuer Nettopreis: "));
+        sortiment.Aktualisiere(artikel);
         Console.WriteLine($"Neuer Preis: {artikel.Nettopreis:C}");
     }
 
@@ -171,8 +162,7 @@ class Hauptmenue
             return;
         }
 
-        Auftrag auftrag =
-            new(kunde, DateOnly.FromDateTime(DateTime.Now));
+        Auftrag auftrag = verwaltung.Beginne(kunde);
         do
         {
             ErfassePosition(auftrag);
@@ -208,18 +198,18 @@ class Hauptmenue
 
     void ZeigeAuftraege()
     {
-        foreach (Auftrag auftrag in verwaltung.AlleAuftraege)
+        IReadOnlyCollection<Auftrag> auftraege = verwaltung.LadeAlle();
+        foreach (Auftrag auftrag in auftraege)
         {
             Anzeige.ZeigeAuftrag(auftrag);
             Console.WriteLine();
         }
-        Console.WriteLine(
-            $"Anzahl Aufträge: {verwaltung.AlleAuftraege.Count}");
+        Console.WriteLine($"Anzahl Aufträge: {auftraege.Count}");
     }
 
     void ZeigeAuswertungen()
     {
-        IReadOnlyCollection<Auftrag> auftraege = verwaltung.AlleAuftraege;
+        IReadOnlyCollection<Auftrag> auftraege = verwaltung.LadeAlle();
 
         Anzeige.ZeigeMonatsumsaetze(
             Auswertung.ErmittleMonatsumsaetze(auftraege));
@@ -228,13 +218,13 @@ class Hauptmenue
         Anzeige.ZeigeArtikelabsatz(
             Auswertung.ErmittleArtikelabsatz(auftraege));
         Anzeige.ZeigeKritischeBestaende(
-            Auswertung.ErmittleKritischeBestaende(lager.AlleArtikel));
+            Auswertung.ErmittleKritischeBestaende(sortiment.LadeAlle()));
     }
 
     Artikel? WaehleArtikel()
     {
         string nummer = Eingabe.LiesText("Artikelnummer: ");
-        Artikel? artikel = lager.Finde(nummer);
+        Artikel? artikel = sortiment.Finde(nummer);
         if (artikel is null)
         {
             Console.WriteLine($"Artikel {nummer} ist nicht bekannt.");

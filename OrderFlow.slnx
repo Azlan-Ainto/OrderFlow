@@ -1,4 +1,5 @@
 <Solution>
   <Project Path="OrderFlow.Core/OrderFlow.Core.csproj" />
+  <Project Path="OrderFlow.Daten/OrderFlow.Daten.csproj" />
   <Project Path="OrderFlow.Konsole/OrderFlow.Konsole.csproj" />
 </Solution>

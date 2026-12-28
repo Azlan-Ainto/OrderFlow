@@ -2,11 +2,10 @@ namespace OrderFlow.Core;
 
 public class Auftrag
 {
-    static int naechsteNummer = 1001;
-
     readonly List<Auftragsposition> positionen = [];
 
-    public int Auftragsnummer { get; }
+    // 0 bedeutet: noch nicht gespeichert.
+    public int Auftragsnummer { get; private set; }
     public DateOnly Datum { get; }
     public Kunde Kunde { get; }
     public IReadOnlyList<Auftragsposition> Positionen => positionen;
@@ -19,9 +18,20 @@ public class Auftrag
 
     public Auftrag(Kunde kunde, DateOnly datum)
     {
-        Auftragsnummer = naechsteNummer++;
         Kunde = kunde;
         Datum = datum;
+    }
+
+    // Die Nummer kommt vom Datenspeicher, und zwar genau einmal.
+    public void WeiseNummerZu(int auftragsnummer)
+    {
+        if (Auftragsnummer != 0)
+        {
+            throw new InvalidOperationException(
+                $"Auftrag {Auftragsnummer} hat schon eine Nummer.");
+        }
+
+        Auftragsnummer = auftragsnummer;
     }
 
     // Alles, was scheitern kann, kommt zuerst. Löst die Entnahme eine
