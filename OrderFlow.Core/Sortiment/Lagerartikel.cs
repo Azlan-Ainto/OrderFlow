@@ -2,9 +2,11 @@ namespace OrderFlow.Core;
 
 public class Lagerartikel : Artikel
 {
-    const int Mindestbestand = 10;
+    const int UeblicherMindestbestand = 10;
 
     public int Bestand { get; private set; }
+    public int Mindestbestand { get; private set; } =
+        UeblicherMindestbestand;
 
     public bool IstKnapp => Bestand < Mindestbestand;
 
@@ -20,11 +22,17 @@ public class Lagerartikel : Artikel
 
     public Lagerartikel(
         string artikelnummer, string bezeichnung,
-        decimal nettopreis, int anfangsbestand)
+        decimal nettopreis, int bestand)
         : base(artikelnummer, bezeichnung, nettopreis)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(anfangsbestand);
-        Bestand = anfangsbestand;
+        ArgumentOutOfRangeException.ThrowIfNegative(bestand);
+        Bestand = bestand;
+    }
+
+    public void LegeMindestbestandFest(int menge)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegative(menge);
+        Mindestbestand = menge;
     }
 
     public void BucheZugang(int menge)

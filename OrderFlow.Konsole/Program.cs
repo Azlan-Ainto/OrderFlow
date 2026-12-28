@@ -1,6 +1,7 @@
-// OrderFlow – Kapitel 13: Relationale Datenbanken und SQL
+// OrderFlow – Kapitel 14: Datenbank mit Entity Framework Core
 using System.Globalization;
 using System.Text;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Logging;
 using OrderFlow.Core;
@@ -12,6 +13,7 @@ Console.OutputEncoding = Encoding.UTF8;
 CultureInfo.CurrentCulture = new CultureInfo("de-DE");
 
 string datenordner = Path.Combine(AppContext.BaseDirectory, "daten");
+string datenbank = Path.Combine(datenordner, "orderflow.db");
 
 // 1. Anmelden: Wer erfüllt welchen Vertrag?
 ServiceCollection dienste = new();
@@ -19,55 +21,41 @@ dienste.AddLogging(protokolle => protokolle.AddSerilog(
     Protokollierung.ErstelleDateiausgabe(), dispose: true));
 dienste.AddSingleton(TimeProvider.System);
 
-dienste.AddSingleton<IArtikelRepository, ArtikelRepositoryImSpeicher>();
-dienste.AddSingleton<IAuftragRepository, AuftragRepositoryImSpeicher>();
-if (args.Contains("--kunden-datei"))
-{
-    dienste.AddSingleton<IKundenRepository>(_ =>
-        new KundenRepositoryInDatei(
-            Path.Combine(datenordner, "kunden.json")));
-}
-else
-{
-    dienste.AddSingleton<IKundenRepository, KundenRepositoryImSpeicher>();
-}
+dienste.AddDbContext<OrderFlowKontext>(optionen =>
+    optionen.UseSqlite($"Data Source={datenbank}"));
+dienste.AddScoped<IArtikelRepository, ArtikelRepositoryInDatenbank>();
+dienste.AddScoped<IKundenRepository, KundenRepositoryInDatenbank>();
+dienste.AddScoped<IAuftragRepository, AuftragRepositoryInDatenbank>();
 
-dienste.AddSingleton<Auftragsverwaltung>();
-dienste.AddSingleton<Artikelimport>();
-dienste.AddSingleton<Beispieldaten>();
+dienste.AddScoped<Auftragsverwaltung>();
+dienste.AddScoped<Artikelimport>();
+dienste.AddScoped<Beispieldaten>();
+dienste.AddScoped<Ersteinrichtung>();
+dienste.AddScoped<Menuebefehle>();
 dienste.AddSingleton<Hauptmenue>();
 
-// 2. Bauen: Fehlt eine Anmeldung, scheitert es hier und nicht später.
+// 2. Bauen: Fehlende Anmeldungen und falsche Lebensdauern fallen hier
+// auf und nicht erst später.
 using ServiceProvider anbieter = dienste.BuildServiceProvider(
-    new ServiceProviderOptions { ValidateOnBuild = true });
+    new ServiceProviderOptions
+    {
+        ValidateOnBuild = true,
+        ValidateScopes = true
+    });
 
 // 3. Starten
 var protokoll = anbieter.GetRequiredService<ILogger<Program>>();
 protokoll.LogInformation("OrderFlow gestartet");
 
-LadeArtikel();
-anbieter.GetRequiredService<Beispieldaten>().FuelleWennLeer();
+using (IServiceScope start = anbieter.CreateScope())
+{
+    IServiceProvider dienst = start.ServiceProvider;
+    dienst.GetRequiredService<OrderFlowKontext>().Database.Migrate();
+    dienst.GetRequiredService<Ersteinrichtung>()
+        .FuehreAus(Path.Combine(datenordner, "artikel.csv"));
+}
+
 anbieter.GetRequiredService<Hauptmenue>().Starte();
 
 protokoll.LogInformation("OrderFlow beendet");
 Console.WriteLine("Bis zum nächsten Mal!");
-
-void LadeArtikel()
-{
-    string pfad = Path.Combine(datenordner, "artikel.csv");
-    try
-    {
-        var import = anbieter.GetRequiredService<Artikelimport>();
-        var sortiment = anbieter.GetRequiredService<IArtikelRepository>();
-        foreach (Artikel artikel in import.Lade(pfad))
-        {
-            sortiment.VersucheHinzufuegen(artikel);
-        }
-    }
-    catch (IOException fehler)
-    {
-        // Ohne Artikelliste kann man weiterarbeiten, nur mühsamer.
-        protokoll.LogError(fehler, "{Pfad} ist nicht lesbar", pfad);
-        Console.WriteLine("Artikelliste nicht lesbar, Lager ist leer.");
-    }
-}

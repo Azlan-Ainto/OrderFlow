@@ -27,6 +27,14 @@ public class Kunde
         AnzahlAuftraege = anzahlAuftraege;
     }
 
+    // Nur für den Datenspeicher. Er erzeugt ein leeres Objekt und trägt
+    // danach die gespeicherten Werte ein.
+    Kunde()
+    {
+        Name = null!;
+        Adresse = null!;
+    }
+
     // Die Nummer kommt vom Datenspeicher, und zwar genau einmal.
     public void WeiseNummerZu(int kundennummer)
     {

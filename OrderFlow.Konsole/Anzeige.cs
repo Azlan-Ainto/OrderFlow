@@ -15,7 +15,8 @@ static class Anzeige
         "Kundenliste",
         "Auftrag anlegen",
         "Auftragsliste",
-        "Auswertungen"
+        "Auswertungen",
+        "Mindestbestand festlegen"
     ];
 
     static readonly int[] Staffelmengen = [1, 10, 50, 100];
