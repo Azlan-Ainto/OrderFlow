@@ -29,7 +29,7 @@ abstract class Artikel
         Nettopreis = neuerPreis;
     }
 
-    public abstract bool VersucheEntnahme(int menge);
+    public abstract void Entnehme(int menge);
 
     // Der Normalfall. Wer davon abweicht, überschreibt ihn.
     public virtual decimal ErmittleRabattsatz(

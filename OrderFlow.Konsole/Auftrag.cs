@@ -35,17 +35,13 @@ class Auftrag
         Kunde = kunde;
     }
 
-    // Position und Lagerbuchung gehören zusammen. Entweder passiert
-    // beides oder keines von beiden.
-    public bool VersucheHinzufuegen(Artikel artikel, int menge)
+    // Alles, was scheitern kann, kommt zuerst. Löst die Entnahme eine
+    // Ausnahme aus, wurde die Position noch nicht eingetragen.
+    public void FuegeHinzu(Artikel artikel, int menge)
     {
-        if (!artikel.VersucheEntnahme(menge))
-        {
-            return false;
-        }
-
-        positionen.Add(new Auftragsposition(
-            artikel, menge, Kunde.Rabattregel));
-        return true;
+        Auftragsposition position =
+            new(artikel, menge, Kunde.Rabattregel);
+        artikel.Entnehme(menge);
+        positionen.Add(position);
     }
 }

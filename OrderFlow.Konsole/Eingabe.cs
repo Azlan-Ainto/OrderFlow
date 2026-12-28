@@ -7,7 +7,7 @@ static class Eingabe
 {
     // Tausenderpunkte sind bewusst nicht erlaubt: Sonst würde aus der
     // Eingabe "12.50" unbemerkt ein Preis von 1.250 Euro.
-    const NumberStyles Preisformat =
+    public const NumberStyles Preisformat =
         NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
 
     public static string LiesText(string frage)
@@ -15,7 +15,7 @@ static class Eingabe
         while (true)
         {
             Console.Write(frage);
-            string text = (Console.ReadLine() ?? "").Trim();
+            string text = LiesZeile().Trim();
             if (text != "")
             {
                 return text;
@@ -31,7 +31,7 @@ static class Eingabe
         {
             Console.Write(frage);
             bool istZahl = decimal.TryParse(
-                Console.ReadLine(),
+                LiesZeile(),
                 Preisformat,
                 CultureInfo.CurrentCulture,
                 out decimal preis);
@@ -51,7 +51,7 @@ static class Eingabe
         while (true)
         {
             Console.Write(frage);
-            if (!int.TryParse(Console.ReadLine(), out int zahl))
+            if (!int.TryParse(LiesZeile(), out int zahl))
             {
                 Console.WriteLine("Bitte eine ganze Zahl eingeben.");
             }
@@ -79,4 +79,9 @@ static class Eingabe
             Console.WriteLine("Bitte j oder n eingeben.");
         }
     }
+
+    // Bricht die Eingabe ab, liefert ReadLine null. Ohne diese Ausnahme
+    // würden die Schleifen oben dann endlos weiterfragen.
+    static string LiesZeile() =>
+        Console.ReadLine() ?? throw new EndOfStreamException();
 }

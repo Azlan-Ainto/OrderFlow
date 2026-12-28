@@ -26,19 +26,22 @@ class Lagerartikel : Artikel
         Bestand = anfangsbestand;
     }
 
-    // Gebucht wird nur, wenn genug da ist. Der Bestand kann dadurch
-    // niemals negativ werden, egal wer diese Methode aufruft.
-    public bool VersucheBuchung(int bewegung)
+    public void BucheZugang(int menge)
     {
-        if (Bestand + bewegung < 0)
-        {
-            return false;
-        }
-
-        Bestand += bewegung;
-        return true;
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(menge);
+        Bestand += menge;
     }
 
-    public override bool VersucheEntnahme(int menge) =>
-        VersucheBuchung(-menge);
+    // Erst prüfen, dann ändern: Wird die Ausnahme ausgelöst, ist der
+    // Bestand noch derselbe wie vorher.
+    public override void Entnehme(int menge)
+    {
+        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(menge);
+        if (menge > Bestand)
+        {
+            throw new BestandNichtAusreichendException(this, menge);
+        }
+
+        Bestand -= menge;
+    }
 }

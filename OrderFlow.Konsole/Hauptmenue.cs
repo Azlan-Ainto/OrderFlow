@@ -1,3 +1,5 @@
+using Microsoft.Extensions.Logging;
+
 namespace OrderFlow.Konsole;
 
 // Verbindet Menü und Daten. Lager, Kunden und Aufträge bekommt das
@@ -7,13 +9,16 @@ class Hauptmenue
     readonly Lager lager;
     readonly Kundenkartei kunden;
     readonly List<Auftrag> auftraege;
+    readonly ILogger protokoll;
 
     public Hauptmenue(
-        Lager lager, Kundenkartei kunden, List<Auftrag> auftraege)
+        Lager lager, Kundenkartei kunden,
+        List<Auftrag> auftraege, ILogger protokoll)
     {
         this.lager = lager;
         this.kunden = kunden;
         this.auftraege = auftraege;
+        this.protokoll = protokoll;
     }
 
     public void Starte()
@@ -27,7 +32,25 @@ class Hauptmenue
                 return;
             }
 
-            FuehreAus(auswahl);
+            try
+            {
+                FuehreAus(auswahl);
+            }
+            catch (GeschaeftsregelException fehler)
+            {
+                Console.WriteLine(fehler.Message);
+            }
+            catch (EndOfStreamException)
+            {
+                return;
+            }
+            catch (Exception fehler)
+            {
+                protokoll.LogError(fehler,
+                    "Unerwarteter Fehler, Menüpunkt {Auswahl}", auswahl);
+                Console.WriteLine("Das hat leider nicht geklappt. " +
+                    "Details stehen im Protokoll.");
+            }
         }
     }
 
@@ -99,9 +122,16 @@ class Hauptmenue
         }
 
         int bewegung = Eingabe.LiesGanzzahl("Bewegung (+/-): ");
-        Console.WriteLine(lagerartikel.VersucheBuchung(bewegung)
-            ? $"Neuer Bestand: {lagerartikel.Bestand} Stück"
-            : $"Nur {lagerartikel.Bestand} Stück auf Lager.");
+        if (bewegung > 0)
+        {
+            lagerartikel.BucheZugang(bewegung);
+        }
+        else if (bewegung < 0)
+        {
+            lagerartikel.Entnehme(-bewegung);
+        }
+
+        Console.WriteLine($"Neuer Bestand: {lagerartikel.Bestand} Stück");
     }
 
     void AenderePreis()
@@ -163,9 +193,18 @@ class Hauptmenue
         }
 
         int menge = Eingabe.LiesGanzzahl("Menge: ", minimum: 1);
-        if (!auftrag.VersucheHinzufuegen(artikel, menge))
+        try
         {
-            Console.WriteLine($"Verfügbar: {artikel.Verfuegbarkeit}");
+            auftrag.FuegeHinzu(artikel, menge);
+        }
+        catch (BestandNichtAusreichendException fehler)
+        {
+            // Hier abfangen, nicht erst im Hauptmenü: Sonst ginge der
+            // ganze Auftrag verloren, obwohl nur eine Position fehlt.
+            Console.WriteLine(fehler.Message);
+            protokoll.LogWarning(
+                "Fehlmenge {Artikelnummer}: {Bestand} statt {Angefordert}",
+                fehler.Artikelnummer, fehler.Bestand, fehler.Angefordert);
         }
     }
 
