@@ -1,0 +1,8 @@
+# Was der Compiler erzeugt, gehört nicht ins Repository
+bin/
+obj/
+
+# Persönliche Einstellungen von Visual Studio
+.vs/
+*.user
+*.suo
