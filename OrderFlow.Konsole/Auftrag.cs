@@ -11,28 +11,17 @@ class Auftrag
     public Kunde Kunde { get; }
     public IReadOnlyList<Auftragsposition> Positionen => positionen;
 
-    public decimal Nettosumme
-    {
-        get
-        {
-            decimal summe = 0m;
-            foreach (Auftragsposition position in positionen)
-            {
-                summe += position.Nettosumme;
-            }
-
-            return summe;
-        }
-    }
+    public decimal Nettosumme =>
+        positionen.Sum(position => position.Nettosumme);
 
     public decimal Bruttosumme =>
         Nettosumme + Preisrechner.BerechneSteuer(Nettosumme);
 
-    public Auftrag(Kunde kunde)
+    public Auftrag(Kunde kunde, DateOnly datum)
     {
         Auftragsnummer = naechsteNummer++;
-        Datum = DateOnly.FromDateTime(DateTime.Now);
         Kunde = kunde;
+        Datum = datum;
     }
 
     // Alles, was scheitern kann, kommt zuerst. Löst die Entnahme eine

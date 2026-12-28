@@ -6,11 +6,12 @@ class Lagerartikel : Artikel
 
     public int Bestand { get; private set; }
 
+    public bool IstKnapp => Bestand < Mindestbestand;
+
     public string Status => Bestand switch
     {
         0 => "ausverkauft",
-        < Mindestbestand => "bald nachbestellen",
-        _ => "ausreichend"
+        _ => IstKnapp ? "bald nachbestellen" : "ausreichend"
     };
 
     public override string Einheit => "Stück";

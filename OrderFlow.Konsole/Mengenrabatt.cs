@@ -12,16 +12,6 @@ class Mengenrabatt : IRabattregel
 
     public string Bezeichnung => "Mengenrabatt";
 
-    public decimal BerechneRabattsatz(int menge)
-    {
-        foreach (Rabattstufe stufe in Stufen)
-        {
-            if (menge >= stufe.AbMenge)
-            {
-                return stufe.Satz;
-            }
-        }
-
-        return 0m;
-    }
+    public decimal BerechneRabattsatz(int menge) =>
+        Stufen.FirstOrDefault(stufe => menge >= stufe.AbMenge)?.Satz ?? 0m;
 }

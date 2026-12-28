@@ -2,7 +2,7 @@ Nummer;Art;Bezeichnung;Nettopreis;Bestand
 A-1001;Lager;LED-Lampe E27;4,99;120
 A-1002;Lager;Steckdose weiß;3,45;48
 A-1003;Lager;Kabel NYM-J 50 m;39,90;8
-A-1004;Lager;Lichtschalter;vier Euro;30
-A-1005;Lager;Rauchmelder;19,90;-2
-A-1006;Lager;Bewegungsmelder;24,50
+A-1004;Lager;Lichtschalter;4,00;30
+A-1005;Lager;Rauchmelder;19,90;12
+A-1006;Lager;Bewegungsmelder;24,50;0
 D-2001;Dienst;Montagestunde;58,50;

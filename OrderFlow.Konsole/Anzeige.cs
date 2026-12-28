@@ -12,7 +12,8 @@ static class Anzeige
         "Kunde erfassen",
         "Kundenliste",
         "Auftrag anlegen",
-        "Auftragsliste"
+        "Auftragsliste",
+        "Auswertungen"
     ];
 
     static readonly int[] Staffelmengen = [1, 10, 50, 100];
@@ -71,6 +72,57 @@ static class Anzeige
 
         Console.WriteLine($"{"Netto",28}{auftrag.Nettosumme,18:C}");
         Console.WriteLine($"{"Brutto",28}{auftrag.Bruttosumme,18:C}");
+    }
+
+    public static void ZeigeMonatsumsaetze(
+        IReadOnlyCollection<Monatsumsatz> umsaetze)
+    {
+        Console.WriteLine("Monat          Aufträge          Netto");
+        foreach (Monatsumsatz umsatz in umsaetze)
+        {
+            Console.WriteLine($"{umsatz.Monat,-15:MMMM yyyy}" +
+                $"{umsatz.AnzahlAuftraege,8}{umsatz.Nettosumme,15:C}");
+        }
+        Console.WriteLine($"{"Summe",-15}" +
+            $"{umsaetze.Sum(umsatz => umsatz.AnzahlAuftraege),8}" +
+            $"{umsaetze.Sum(umsatz => umsatz.Nettosumme),15:C}");
+    }
+
+    public static void ZeigeTopKunden(
+        IReadOnlyCollection<Kundenumsatz> umsaetze)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Top-Kunden");
+        foreach ((int index, Kundenumsatz umsatz) in umsaetze.Index())
+        {
+            Console.WriteLine($"{index + 1}. {umsatz.Kunde.Name,-23}" +
+                $"{umsatz.Nettosumme,12:C}");
+        }
+    }
+
+    public static void ZeigeArtikelabsatz(
+        IReadOnlyCollection<Artikelabsatz> absatz)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Verkaufte Artikel");
+        foreach (Artikelabsatz zeile in absatz)
+        {
+            Console.WriteLine($"{zeile.Artikel.Bezeichnung,-16}" +
+                $"{zeile.Menge,4} {zeile.Artikel.Einheit,-5}" +
+                $"{zeile.Nettosumme,12:C}");
+        }
+    }
+
+    public static void ZeigeKritischeBestaende(
+        IReadOnlyCollection<Lagerartikel> artikel)
+    {
+        Console.WriteLine();
+        Console.WriteLine("Nachbestellen");
+        foreach (Lagerartikel eintrag in artikel)
+        {
+            Console.WriteLine($"{eintrag.Bezeichnung,-16}" +
+                $"{eintrag.Bestand,4} {eintrag.Einheit}");
+        }
     }
 
     public static void ZeigePreisstaffel(

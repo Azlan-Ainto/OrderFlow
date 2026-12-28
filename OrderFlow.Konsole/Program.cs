@@ -1,4 +1,4 @@
-// OrderFlow – Kapitel 8: Fehlerbehandlung & Logging
+// OrderFlow – Kapitel 9: Auswertungen mit LINQ
 using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
@@ -15,8 +15,9 @@ Lager lager = new();
 Kundenkartei kunden = new();
 List<Auftrag> auftraege = [];
 
-Beispieldaten.Fuelle(kunden);
 LadeArtikel();
+Beispieldaten.FuelleKunden(kunden);
+Beispieldaten.FuelleAuftraege(lager, kunden, auftraege);
 
 Hauptmenue hauptmenue = new(lager, kunden, auftraege, protokoll);
 hauptmenue.Starte();

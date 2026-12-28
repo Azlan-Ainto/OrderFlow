@@ -67,6 +67,7 @@ class Hauptmenue
             case "7": Anzeige.ZeigeKundenliste(kunden.AlleKunden); break;
             case "8": LegeAuftragAn(); break;
             case "9": ZeigeAuftraege(); break;
+            case "10": ZeigeAuswertungen(); break;
             default:
                 Console.WriteLine($"\"{auswahl}\" steht nicht im Menü.");
                 break;
@@ -169,7 +170,8 @@ class Hauptmenue
             return;
         }
 
-        Auftrag auftrag = new(kunde);
+        Auftrag auftrag =
+            new(kunde, DateOnly.FromDateTime(DateTime.Now));
         do
         {
             ErfassePosition(auftrag);
@@ -216,6 +218,18 @@ class Hauptmenue
             Console.WriteLine();
         }
         Console.WriteLine($"Anzahl Aufträge: {auftraege.Count}");
+    }
+
+    void ZeigeAuswertungen()
+    {
+        Anzeige.ZeigeMonatsumsaetze(
+            Auswertung.ErmittleMonatsumsaetze(auftraege));
+        Anzeige.ZeigeTopKunden(
+            Auswertung.ErmittleTopKunden(auftraege, anzahl: 3));
+        Anzeige.ZeigeArtikelabsatz(
+            Auswertung.ErmittleArtikelabsatz(auftraege));
+        Anzeige.ZeigeKritischeBestaende(
+            Auswertung.ErmittleKritischeBestaende(lager.AlleArtikel));
     }
 
     Artikel? WaehleArtikel()
