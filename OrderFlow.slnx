@@ -3,4 +3,5 @@
   <Project Path="OrderFlow.Daten/OrderFlow.Daten.csproj" />
   <Project Path="OrderFlow.Konsole/OrderFlow.Konsole.csproj" />
   <Project Path="OrderFlow.Tests/OrderFlow.Tests.csproj" />
+  <Project Path="OrderFlow.ViewModels/OrderFlow.ViewModels.csproj" />
 </Solution>
