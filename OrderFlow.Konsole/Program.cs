@@ -1,4 +1,4 @@
-// OrderFlow – Kapitel 16: KI-Workflow in der Praxis
+// OrderFlow – Kapitel 17: Brücke zu Band 2
 using System.Globalization;
 using System.Text;
 using Microsoft.EntityFrameworkCore;

@@ -1,0 +1,6 @@
+<Solution>
+  <Project Path="../OrderFlow.Core/OrderFlow.Core.csproj" />
+  <Project Path="../OrderFlow.Daten/OrderFlow.Daten.csproj" />
+  <Project Path="../OrderFlow.ViewModels/OrderFlow.ViewModels.csproj" />
+  <Project Path="OrderFlow.App/OrderFlow.App.csproj" />
+</Solution>
