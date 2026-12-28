@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class BestandNichtAusreichendException : GeschaeftsregelException
+public class BestandNichtAusreichendException : GeschaeftsregelException
 {
     public string Artikelnummer { get; }
     public int Bestand { get; }

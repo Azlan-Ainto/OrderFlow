@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Auftragsposition
+public class Auftragsposition
 {
     public Artikel Artikel { get; }
     public int Menge { get; }

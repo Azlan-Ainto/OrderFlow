@@ -1,9 +1,8 @@
-using System.Globalization;
 using Microsoft.Extensions.Logging;
 
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Artikelimport
+public class Artikelimport
 {
     readonly ILogger protokoll;
 
@@ -52,8 +51,7 @@ class Artikelimport
 
         string nummer = felder[0];
         string bezeichnung = felder[2];
-        decimal preis = decimal.Parse(
-            felder[3], Eingabe.Preisformat, CultureInfo.CurrentCulture);
+        decimal preis = Geldbetrag.Lies(felder[3]);
 
         return felder[1] switch
         {

@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Kunde
+public class Kunde
 {
     const int AuftraegeBisStammkunde = 3;
 

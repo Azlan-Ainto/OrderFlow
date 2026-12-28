@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Auftrag
+public class Auftrag
 {
     static int naechsteNummer = 1001;
 

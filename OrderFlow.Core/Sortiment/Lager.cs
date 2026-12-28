@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Lager
+public class Lager
 {
     // Groß- und Kleinschreibung ist egal: "a-1001" findet "A-1001".
     readonly Dictionary<string, Artikel> artikelNachNummer =

@@ -1,4 +1,4 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-record Kundenumsatz(
+public record Kundenumsatz(
     Kunde Kunde, int AnzahlAuftraege, decimal Nettosumme);

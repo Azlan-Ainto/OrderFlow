@@ -1,7 +1,8 @@
-// OrderFlow – Kapitel 9: Auswertungen mit LINQ
+// OrderFlow – Kapitel 10: Geschäftslogik in OrderFlow.Core
 using System.Globalization;
 using System.Text;
 using Microsoft.Extensions.Logging;
+using OrderFlow.Core;
 using OrderFlow.Konsole;
 
 Console.OutputEncoding = Encoding.UTF8;
@@ -13,13 +14,13 @@ protokoll.LogInformation("OrderFlow gestartet");
 
 Lager lager = new();
 Kundenkartei kunden = new();
-List<Auftrag> auftraege = [];
+Auftragsverwaltung verwaltung = new();
 
 LadeArtikel();
 Beispieldaten.FuelleKunden(kunden);
-Beispieldaten.FuelleAuftraege(lager, kunden, auftraege);
+Beispieldaten.FuelleAuftraege(lager, kunden, verwaltung);
 
-Hauptmenue hauptmenue = new(lager, kunden, auftraege, protokoll);
+Hauptmenue hauptmenue = new(lager, kunden, verwaltung, protokoll);
 hauptmenue.Starte();
 
 protokoll.LogInformation("OrderFlow beendet");

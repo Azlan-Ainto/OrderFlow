@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Kundenkartei
+public class Kundenkartei
 {
     readonly Dictionary<int, Kunde> kundenNachNummer = [];
 

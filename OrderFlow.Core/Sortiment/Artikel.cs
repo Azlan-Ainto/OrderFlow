@@ -1,9 +1,9 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
 // Was alles, das man verkaufen kann, gemeinsam hat. "abstract":
 // Einen Artikel an sich gibt es nicht, nur Lagerartikel und
 // Dienstleistungen.
-abstract class Artikel
+public abstract class Artikel
 {
     public string Artikelnummer { get; }
     public string Bezeichnung { get; }

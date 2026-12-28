@@ -1,4 +1,5 @@
 using Microsoft.Extensions.Logging;
+using OrderFlow.Core;
 
 namespace OrderFlow.Konsole;
 
@@ -8,16 +9,16 @@ class Hauptmenue
 {
     readonly Lager lager;
     readonly Kundenkartei kunden;
-    readonly List<Auftrag> auftraege;
+    readonly Auftragsverwaltung verwaltung;
     readonly ILogger protokoll;
 
     public Hauptmenue(
         Lager lager, Kundenkartei kunden,
-        List<Auftrag> auftraege, ILogger protokoll)
+        Auftragsverwaltung verwaltung, ILogger protokoll)
     {
         this.lager = lager;
         this.kunden = kunden;
-        this.auftraege = auftraege;
+        this.verwaltung = verwaltung;
         this.protokoll = protokoll;
     }
 
@@ -177,13 +178,8 @@ class Hauptmenue
             ErfassePosition(auftrag);
         } while (Eingabe.LiesJaNein("Weitere Position? (j/n) "));
 
-        // Ein Auftrag ohne Positionen wäre nur eine leere Hülle.
-        if (auftrag.Positionen.Count > 0)
-        {
-            auftraege.Add(auftrag);
-            kunde.VermerkeAuftrag();
-            Anzeige.ZeigeAuftrag(auftrag);
-        }
+        verwaltung.NimmAn(auftrag);
+        Anzeige.ZeigeAuftrag(auftrag);
     }
 
     void ErfassePosition(Auftrag auftrag)
@@ -212,16 +208,19 @@ class Hauptmenue
 
     void ZeigeAuftraege()
     {
-        foreach (Auftrag auftrag in auftraege)
+        foreach (Auftrag auftrag in verwaltung.AlleAuftraege)
         {
             Anzeige.ZeigeAuftrag(auftrag);
             Console.WriteLine();
         }
-        Console.WriteLine($"Anzahl Aufträge: {auftraege.Count}");
+        Console.WriteLine(
+            $"Anzahl Aufträge: {verwaltung.AlleAuftraege.Count}");
     }
 
     void ZeigeAuswertungen()
     {
+        IReadOnlyCollection<Auftrag> auftraege = verwaltung.AlleAuftraege;
+
         Anzeige.ZeigeMonatsumsaetze(
             Auswertung.ErmittleMonatsumsaetze(auftraege));
         Anzeige.ZeigeTopKunden(

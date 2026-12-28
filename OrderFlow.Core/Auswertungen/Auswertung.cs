@@ -1,8 +1,8 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
 // Beantwortet Fragen an die Daten. Keine Methode verändert etwas, und
 // keine schreibt auf den Bildschirm.
-static class Auswertung
+public static class Auswertung
 {
     public static List<Lagerartikel> ErmittleKritischeBestaende(
         IEnumerable<Artikel> alleArtikel) =>

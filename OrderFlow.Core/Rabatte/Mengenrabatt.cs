@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Mengenrabatt : IRabattregel
+public class Mengenrabatt : IRabattregel
 {
     // Die größte Menge zuerst: Die erste passende Stufe gewinnt.
     static readonly Rabattstufe[] Stufen =

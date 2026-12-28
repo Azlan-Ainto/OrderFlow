@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-interface IRabattregel
+public interface IRabattregel
 {
     string Bezeichnung { get; }
 

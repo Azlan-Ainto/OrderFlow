@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Lagerartikel : Artikel
+public class Lagerartikel : Artikel
 {
     const int Mindestbestand = 10;
 

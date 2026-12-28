@@ -1,3 +1,5 @@
+using OrderFlow.Core;
+
 namespace OrderFlow.Konsole;
 
 // Kunden und Aufträge zum Ausprobieren. Sobald es eine Datenbank gibt,
@@ -17,7 +19,7 @@ static class Beispieldaten
     }
 
     public static void FuelleAuftraege(
-        Lager lager, Kundenkartei kunden, List<Auftrag> auftraege)
+        Lager lager, Kundenkartei kunden, Auftragsverwaltung verwaltung)
     {
         // Ohne Preisliste gibt es nichts, was man bestellen könnte.
         if (lager.AlleArtikel.Count == 0)
@@ -43,8 +45,7 @@ static class Beispieldaten
                 auftrag.FuegeHinzu(lager.Finde(artikelnummer)!, menge);
             }
 
-            auftraege.Add(auftrag);
-            kunde.VermerkeAuftrag();
+            verwaltung.NimmAn(auftrag);
         }
     }
 }

@@ -1,15 +1,10 @@
-using System.Globalization;
+using OrderFlow.Core;
 
 namespace OrderFlow.Konsole;
 
 // Jede Methode fragt so lange nach, bis die Eingabe gültig ist.
 static class Eingabe
 {
-    // Tausenderpunkte sind bewusst nicht erlaubt: Sonst würde aus der
-    // Eingabe "12.50" unbemerkt ein Preis von 1.250 Euro.
-    public const NumberStyles Preisformat =
-        NumberStyles.AllowLeadingSign | NumberStyles.AllowDecimalPoint;
-
     public static string LiesText(string frage)
     {
         while (true)
@@ -30,13 +25,8 @@ static class Eingabe
         while (true)
         {
             Console.Write(frage);
-            bool istZahl = decimal.TryParse(
-                LiesZeile(),
-                Preisformat,
-                CultureInfo.CurrentCulture,
-                out decimal preis);
-
-            if (istZahl && preis > 0)
+            if (Geldbetrag.VersucheZuLesen(LiesZeile(), out decimal preis)
+                && preis > 0)
             {
                 return preis;
             }

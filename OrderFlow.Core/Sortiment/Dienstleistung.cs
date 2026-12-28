@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Dienstleistung : Artikel
+public class Dienstleistung : Artikel
 {
     public override string Einheit => "Std.";
 

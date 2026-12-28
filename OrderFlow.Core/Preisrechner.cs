@@ -1,9 +1,9 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
 // Rechnet nur. Keine Methode liest von der Tastatur oder schreibt auf
 // den Bildschirm. Deshalb lässt sich jede einzeln prüfen und später
 // unverändert in anderen Programmen verwenden.
-static class Preisrechner
+public static class Preisrechner
 {
     const decimal Mehrwertsteuersatz = 0.19m;
 

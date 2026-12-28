@@ -1,6 +1,6 @@
-namespace OrderFlow.Konsole;
+namespace OrderFlow.Core;
 
-class Stammkundenrabatt : IRabattregel
+public class Stammkundenrabatt : IRabattregel
 {
     const decimal Treuebonus = 0.03m;
 
