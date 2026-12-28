@@ -16,8 +16,13 @@ public static class Geldbetrag
     static readonly CultureInfo Deutsch = new("de-DE");
 
     public static decimal Lies(string text) =>
-        decimal.Parse(text, Format, Deutsch);
+        VersucheZuLesen(text, out decimal betrag)
+            ? betrag
+            : throw new FormatException($"\"{text}\" ist kein Betrag.");
 
+    // Bruchteile von Cent lehnen wir ab. Die Datenbank speichert ganze
+    // Cent und würde den Rest stillschweigend abschneiden.
     public static bool VersucheZuLesen(string text, out decimal betrag) =>
-        decimal.TryParse(text, Format, Deutsch, out betrag);
+        decimal.TryParse(text, Format, Deutsch, out betrag)
+        && betrag * 100m % 1m == 0m;
 }

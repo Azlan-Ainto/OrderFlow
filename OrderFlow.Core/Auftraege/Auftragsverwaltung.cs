@@ -26,9 +26,10 @@ public class Auftragsverwaltung(
                 "Ein Auftrag braucht mindestens eine Position.");
         }
 
-        auftraege.FuegeHinzu(auftrag);
-
+        // Erst alles ändern, dann speichern: So landet der Auftrag mit
+        // dem Zähler und den Beständen in derselben Transaktion.
         auftrag.Kunde.VermerkeAuftrag();
+        auftraege.FuegeHinzu(auftrag);
         kunden.Aktualisiere(auftrag.Kunde);
 
         // Das Entnehmen hat die Bestände verändert.

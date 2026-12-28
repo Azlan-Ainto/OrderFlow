@@ -3,14 +3,13 @@ using OrderFlow.Daten;
 
 namespace OrderFlow.Tests;
 
-public class KundenRepositoryInDateiTests
+public class KundenRepositoryInDatenbankTests
     : KundenRepositoryVertrag, IDisposable
 {
-    readonly string pfad = Path.Combine(
-        Path.GetTempPath(), $"kunden-{Guid.NewGuid()}.json");
+    readonly Testdatenbank datenbank = new();
 
     protected override IKundenRepository Erstelle() =>
-        new KundenRepositoryInDatei(pfad);
+        new KundenRepositoryInDatenbank(datenbank.NeuerKontext());
 
     [Fact]
     public void Ein_Umzug_uebersteht_den_Neustart()
@@ -22,13 +21,11 @@ public class KundenRepositoryInDateiTests
         kunde.ZieheUm(neu);
         vorher.Aktualisiere(kunde);
 
-        // Ein zweites Objekt mit derselben Datei ist wie ein Neustart.
         Kunde geladen = Erstelle().Finde(kunde.Kundennummer)!;
 
         Assert.Equal(neu, geladen.Adresse);
         Assert.Equal(3, geladen.AnzahlAuftraege);
     }
 
-    // Läuft nach jedem Test, auch nach einem gescheiterten.
-    public void Dispose() => File.Delete(pfad);
+    public void Dispose() => datenbank.Dispose();
 }

@@ -22,4 +22,7 @@ public class Auftragsposition
         Einzelpreis = artikel.Nettopreis;
         Rabattsatz = artikel.ErmittleRabattsatz(menge, rabattregel);
     }
+
+    // Nur für den Datenspeicher, siehe Kunde.
+    Auftragsposition() => Artikel = null!;
 }

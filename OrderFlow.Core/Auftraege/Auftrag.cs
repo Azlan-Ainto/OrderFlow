@@ -22,6 +22,9 @@ public class Auftrag
         Datum = datum;
     }
 
+    // Nur für den Datenspeicher, siehe Kunde.
+    Auftrag() => Kunde = null!;
+
     // Die Nummer kommt vom Datenspeicher, und zwar genau einmal.
     public void WeiseNummerZu(int auftragsnummer)
     {
