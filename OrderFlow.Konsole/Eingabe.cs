@@ -65,4 +65,18 @@ static class Eingabe
             }
         }
     }
+
+    public static bool LiesJaNein(string frage)
+    {
+        while (true)
+        {
+            string antwort = LiesText(frage).ToLower();
+            if (antwort is "j" or "n")
+            {
+                return antwort == "j";
+            }
+
+            Console.WriteLine("Bitte j oder n eingeben.");
+        }
+    }
 }

@@ -5,12 +5,14 @@ static class Anzeige
     static readonly string[] Menuepunkte =
     [
         "Artikel erfassen",
-        "Artikel anzeigen",
+        "Artikelliste",
         "Preisstaffel anzeigen",
         "Lagerbewegung buchen",
         "Preis ändern",
         "Kunde erfassen",
-        "Auftrag anlegen"
+        "Kundenliste",
+        "Auftrag anlegen",
+        "Auftragsliste"
     ];
 
     static readonly int[] Staffelmengen = [1, 10, 50, 100];
@@ -27,25 +29,45 @@ static class Anzeige
         Console.Write("Auswahl: ");
     }
 
-    public static void ZeigeArtikel(Artikel artikel)
+    public static void ZeigeArtikelliste(
+        IReadOnlyCollection<Artikel> alleArtikel)
     {
-        Console.WriteLine($"Nummer:      {artikel.Artikelnummer}");
-        Console.WriteLine($"Artikel:     {artikel.Bezeichnung}");
-        Console.WriteLine($"Nettopreis:  {artikel.Nettopreis:C}");
-        Console.WriteLine($"Bestand:     {artikel.Bestand} Stück");
-        Console.WriteLine($"Status:      {artikel.Status}");
+        Console.WriteLine("Nummer  Bezeichnung          Preis  Bestand");
+        foreach (Artikel artikel in alleArtikel)
+        {
+            Console.WriteLine(
+                $"{artikel.Artikelnummer,-8}{artikel.Bezeichnung,-17}" +
+                $"{artikel.Nettopreis,9:C}{artikel.Bestand,9}  " +
+                artikel.Status);
+        }
+        Console.WriteLine($"{alleArtikel.Count} Artikel");
+    }
+
+    public static void ZeigeKundenliste(
+        IReadOnlyCollection<Kunde> alleKunden)
+    {
+        foreach (Kunde kunde in alleKunden)
+        {
+            Console.WriteLine(
+                $"{kunde.Kundennummer}  {kunde.Name}, {kunde.Ort}");
+        }
     }
 
     public static void ZeigeAuftrag(Auftrag auftrag)
     {
         Console.WriteLine($"Auftrag {auftrag.Auftragsnummer} " +
             $"vom {auftrag.Datum:dd.MM.yyyy}");
-        Console.WriteLine(
-            $"Kunde:   {auftrag.Kunde.Name}, {auftrag.Kunde.Ort}");
-        Console.WriteLine(
-            $"Artikel: {auftrag.Menge} x {auftrag.Artikel.Bezeichnung}");
-        Console.WriteLine($"Netto:   {auftrag.Nettosumme,12:C}");
-        Console.WriteLine($"Brutto:  {auftrag.Bruttosumme,12:C}");
+        Console.WriteLine($"{auftrag.Kunde.Name}, {auftrag.Kunde.Ort}");
+
+        foreach (Auftragsposition position in auftrag.Positionen)
+        {
+            Console.WriteLine(
+                $"{position.Menge,5} x {position.Artikel.Bezeichnung,-17}" +
+                $"{position.Nettosumme,12:C}");
+        }
+
+        Console.WriteLine($"{"Netto",25}{auftrag.Nettosumme,12:C}");
+        Console.WriteLine($"{"Brutto",25}{auftrag.Bruttosumme,12:C}");
     }
 
     public static void ZeigePreisstaffel(Artikel artikel)

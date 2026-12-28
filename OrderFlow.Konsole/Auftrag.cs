@@ -4,31 +4,47 @@ class Auftrag
 {
     static int naechsteNummer = 1001;
 
+    readonly List<Auftragsposition> positionen = [];
+
     public int Auftragsnummer { get; }
     public DateOnly Datum { get; }
     public Kunde Kunde { get; }
-    public Artikel Artikel { get; }
-    public int Menge { get; }
-    public decimal Einzelpreis { get; }
+    public IReadOnlyList<Auftragsposition> Positionen => positionen;
 
-    public decimal Nettosumme =>
-        Preisrechner.BerechneNettosumme(Einzelpreis, Menge);
+    public decimal Nettosumme
+    {
+        get
+        {
+            decimal summe = 0m;
+            foreach (Auftragsposition position in positionen)
+            {
+                summe += position.Nettosumme;
+            }
+
+            return summe;
+        }
+    }
 
     public decimal Bruttosumme =>
-        Preisrechner.BerechneBruttosumme(Einzelpreis, Menge);
+        Nettosumme + Preisrechner.BerechneSteuer(Nettosumme);
 
-    public Auftrag(Kunde kunde, Artikel artikel, int menge)
+    public Auftrag(Kunde kunde)
     {
-        ArgumentOutOfRangeException.ThrowIfNegativeOrZero(menge);
-
         Auftragsnummer = naechsteNummer++;
         Datum = DateOnly.FromDateTime(DateTime.Now);
         Kunde = kunde;
-        Artikel = artikel;
-        Menge = menge;
+    }
 
-        // Der Preis wird festgehalten. Wird der Artikel später teurer,
-        // darf sich ein alter Auftrag nicht mehr ändern.
-        Einzelpreis = artikel.Nettopreis;
+    // Position und Lagerbuchung gehören zusammen. Entweder passiert
+    // beides oder keines von beiden.
+    public bool VersucheHinzufuegen(Artikel artikel, int menge)
+    {
+        if (!artikel.VersucheBuchung(-menge))
+        {
+            return false;
+        }
+
+        positionen.Add(new Auftragsposition(artikel, menge));
+        return true;
     }
 }
